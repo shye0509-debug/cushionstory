@@ -32,7 +32,7 @@ h2 small{font:14px "Noto Sans KR",sans-serif;color:var(--soft)}
 .btn:disabled{opacity:.4}
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.row{display:grid;grid-template-columns:2.6em minmax(0,1fr) 3.2em;align-items:center;gap:8px;font-size:14px}
+.row{display:grid;grid-template-columns:3.4em minmax(0,1fr) 3.2em;align-items:center;gap:8px;font-size:14px}
 .row output{text-align:end;color:var(--soft)}
 input[type=range]{width:100%;height:40px;accent-color:var(--acc)}
 #selbox .empty{margin:0;color:var(--soft);font-size:15px}
@@ -93,6 +93,8 @@ a.btn[aria-disabled=true]{opacity:.45;pointer-events:none}
         <div id="cols" hidden></div>
         <label class="row" for="size">크기 <input type="range" id="size" min="3" max="90" step="0.5"><output id="sizeV"></output></label>
         <label class="row" for="rot">각도 <input type="range" id="rot" min="-180" max="180" step="1"><output id="rotV"></output></label>
+        <label class="row" for="ty">좌우 <input type="range" id="ty" min="-50" max="50" step="1"><output id="tyV"></output></label>
+        <label class="row" for="tp">눕히기 <input type="range" id="tp" min="-20" max="55" step="1"><output id="tpV"></output></label>
         <label class="row" for="lum">밝기 <input type="range" id="lum" min="-40" max="40" step="1"><output id="lumV"></output></label>
         <div class="g3" style="margin-top:8px">
           <button class="btn" id="dup">복제</button>
@@ -239,20 +241,47 @@ function tinted(im,it){
  return tc;
 }
 
+// ---- 기울이기: 쿠션을 좌우로 돌리거나 뒤로 눕혀 원근감 있게 그려요 ----
+// 사진을 작은 삼각형들로 나눠 각각 비스듬히 붙여요 (일반 캔버스로 원근 표현)
+function proj(w,h,ty,tp){
+ const a=ty*Math.PI/180,b=tp*Math.PI/180,f=2.4*Math.max(w,h),ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
+ return(u,v)=>{const x=(u-.5)*w,y=(v-.5)*h,y1=y*cb,z1=-y*sb,x2=x*ca+z1*sa,z2=-x*sa+z1*ca,k=f/(f+z2);return[x2*k,y1*k]};
+}
+function tri(g,src,s0,s1,s2,d0,d1,d2){
+ const cx=(d0[0]+d1[0]+d2[0])/3,cy=(d0[1]+d1[1]+d2[1])/3,ex=p=>{const dx=p[0]-cx,dy=p[1]-cy,l=Math.hypot(dx,dy)||1;return[p[0]+dx/l*.9,p[1]+dy/l*.9]};
+ const e0=ex(d0),e1=ex(d1),e2=ex(d2);
+ const sa=s1[0]-s0[0],sb=s2[0]-s0[0],sc=s1[1]-s0[1],sd=s2[1]-s0[1],det=sa*sd-sb*sc;if(!det)return;
+ const da=d1[0]-d0[0],db=d2[0]-d0[0],dc=d1[1]-d0[1],dd=d2[1]-d0[1];
+ const m00=(da*sd-db*sc)/det,m01=(db*sa-da*sb)/det,m10=(dc*sd-dd*sc)/det,m11=(dd*sa-dc*sb)/det;
+ g.save();g.beginPath();g.moveTo(e0[0],e0[1]);g.lineTo(e1[0],e1[1]);g.lineTo(e2[0],e2[1]);g.closePath();g.clip();
+ g.transform(m00,m10,m01,m11,d0[0]-m00*s0[0]-m01*s0[1],d0[1]-m10*s0[0]-m11*s0[1]);g.drawImage(src,0,0);g.restore();
+}
+function drawWarp(g,src,w,h,ty,tp,N=10){
+ if(!ty&&!tp)return g.drawImage(src,-w/2,-h/2,w,h);
+ const P=proj(w,h,ty,tp),sw=src.width,sh=src.height,pt=[];
+ for(let j=0;j<=N;j++){pt[j]=[];for(let i=0;i<=N;i++)pt[j][i]=P(i/N,j/N)}
+ for(let j=0;j<N;j++)for(let i=0;i<N;i++){
+  const s00=[i/N*sw,j/N*sh],s10=[(i+1)/N*sw,j/N*sh],s01=[i/N*sw,(j+1)/N*sh],s11=[(i+1)/N*sw,(j+1)/N*sh];
+  tri(g,src,s00,s10,s11,pt[j][i],pt[j][i+1],pt[j+1][i+1]);tri(g,src,s00,s11,s01,pt[j][i],pt[j+1][i+1],pt[j+1][i]);
+ }
+}
+// 기울였을 때 보이는 너비·높이 비율 (그림자 크기 맞추기용)
+function tiltBox(it){if(!it.ty&&!it.tp)return{x:1,y:1};const P=proj(1,1,it.ty||0,it.tp||0),c=[P(0,0),P(1,0),P(0,1),P(1,1)];
+ return{x:Math.max(...c.map(p=>p[0]))-Math.min(...c.map(p=>p[0])),y:Math.max(...c.map(p=>p[1]))-Math.min(...c.map(p=>p[1]))}}
 function drawItem(g,it,cw,ch){
- const w=it.w*cw,h=hOf(it,w),im=imgs[it.f];
+ const w=it.w*cw,h=hOf(it,w),im=imgs[it.f],tb=tiltBox(it);
  g.save();g.translate(it.x*cw,it.y*ch);g.rotate(it.rot);
  if(NAT){
   const sh=shadowOf(im);
   g.save();g.imageSmoothingQuality='high';
-  const sd=(c,sc,dy,a)=>{const ww=w*sc*1.5,hh=h*sc*1.5;g.globalAlpha=a;g.drawImage(c,-ww/2,-hh/2+h*dy,ww,hh)};
+  const sd=(c,sc,dy,a)=>{g.save();g.globalAlpha=a;g.translate(0,h*tb.y*dy);drawWarp(g,c,w*sc*1.5,h*sc*1.5,it.ty||0,it.tp||0,4);g.restore()};
   sd(sh.soft,1.06,.06,.34);  // 넓게 퍼지는 그림자
   sd(sh.near,1.0,.025,.24);  // 바로 아래 붙는 그림자
   g.restore();
  }
- g.save();g.translate(0,h*.44);g.scale(1,.22);const sg=g.createRadialGradient(0,0,0,0,0,w*.56);sg.addColorStop(0,'rgba(0,0,0,'+(NAT?.32:.38)+')');sg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=sg;g.beginPath();g.arc(0,0,w*.56,0,7);g.fill();g.restore();
+ g.save();g.translate(0,h*.44);g.scale(1,.22);const sg=g.createRadialGradient(0,0,0,0,0,w*tb.x*.56);sg.addColorStop(0,'rgba(0,0,0,'+(NAT?.32:.38)+')');sg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=sg;g.beginPath();g.arc(0,0,w*tb.x*.56,0,7);g.fill();g.restore();
  g.imageSmoothingQuality='high';
- g.drawImage(tinted(im,it),-w/2,-h/2,w,h);
+ drawWarp(g,tinted(im,it),w,h,it.ty||0,it.tp||0);
  g.restore();
 }
 
@@ -303,7 +332,7 @@ function ui(){
  colorUi(s,pp);
  syncSl();$('#undo').disabled=hist.length<2;
 }
-function syncSl(){const s=get(sel);if(!s)return;const d=Math.round(s.rot*180/Math.PI);$('#size').value=s.w*100;$('#sizeV').textContent=Math.round(s.w*100)+'%';$('#rot').value=((d%360)+540)%360-180;$('#rotV').textContent=$('#rot').value+'°';$('#lum').value=s.b||0;$('#lumV').textContent=(s.b>0?'+':'')+(s.b||0)}
+function syncSl(){const s=get(sel);if(!s)return;const d=Math.round(s.rot*180/Math.PI);$('#size').value=s.w*100;$('#sizeV').textContent=Math.round(s.w*100)+'%';$('#rot').value=((d%360)+540)%360-180;$('#rotV').textContent=$('#rot').value+'°';$('#lum').value=s.b||0;$('#lumV').textContent=(s.b>0?'+':'')+(s.b||0);$('#ty').value=s.ty||0;$('#tyV').textContent=(s.ty||0)+'°';$('#tp').value=s.tp||0;$('#tpV').textContent=(s.tp||0)+'°'}
 function commit(){hist.push(JSON.stringify(items));if(hist.length>80)hist.shift();ui()}
 function undo(){if(hist.length<2)return;hist.pop();items=JSON.parse(hist.at(-1));if(!get(sel))sel=null;render();ui()}
 function tip(t){$('#tip').textContent=t}
@@ -312,9 +341,10 @@ function tip(t){$('#tip').textContent=t}
 // 처음 크기: 쿠션 긴 변이 사진 짧은 변의 19% 정도(소파 위 45cm 쿠션 기준)가 되게 맞춰요.
 // 가로/세로 사진, 해상도와 상관없이 비슷한 크기로 보여요.
 const FIT=.19;
+const DEF_TP=12,DEF_TY=8; // 새 쿠션은 정면보다 살짝 뒤로 눕고 옆으로 돌아간 모습으로 놓여요
 const unit=()=>Math.min(bw(),bh())/bw();
 function startW(im){const ar=im.width/Math.max(im.width,im.height);return clamp(FIT*unit()*ar,.03,.9)}
-function add(f,n){const im=imgs[f],k=items.length%5,it={id:nid++,f,n,x:.38+k*.06,y:.55+(k%2)*.03,w:startW(im),rot:0};items.push(it);sel=it.id;render();commit();stage.scrollIntoView({behavior:'smooth',block:'nearest'})}
+function add(f,n){const im=imgs[f],k=items.length%5,it={id:nid++,f,n,x:.38+k*.06,y:.55+(k%2)*.03,w:startW(im),rot:0,tp:DEF_TP,ty:k%2?-DEF_TY:DEF_TY};items.push(it);sel=it.id;render();commit();stage.scrollIntoView({behavior:'smooth',block:'nearest'})}
 
 function pt(e){const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
 function local(it,p){const dx=p.x-it.x*W,dy=p.y-it.y*H,c=Math.cos(-it.rot),s=Math.sin(-it.rot);return{x:dx*c-dy*s,y:dx*s+dy*c}}
@@ -349,7 +379,9 @@ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 $('#size').addEventListener('input',e=>{const s=get(sel);if(!s)return;s.w=e.target.value/100;syncSl();render()});
 $('#rot').addEventListener('input',e=>{const s=get(sel);if(!s)return;s.rot=e.target.value*Math.PI/180;syncSl();render()});
 $('#lum').addEventListener('input',e=>{const s=get(sel);if(!s)return;s.b=+e.target.value;syncSl();render()});
-['size','rot','lum'].forEach(id=>$('#'+id).addEventListener('change',commit));
+$('#ty').addEventListener('input',e=>{const s=get(sel);if(!s)return;s.ty=+e.target.value;syncSl();render()});
+$('#tp').addEventListener('input',e=>{const s=get(sel);if(!s)return;s.tp=+e.target.value;syncSl();render()});
+['size','rot','lum','ty','tp'].forEach(id=>$('#'+id).addEventListener('change',commit));
 $('#nat').addEventListener('change',e=>{NAT=e.target.checked;render()});
 
 $('#dup').addEventListener('click',()=>{const s=get(sel);if(!s)return;const c={...s,id:nid++,x:clamp(s.x+.05,0,1),y:clamp(s.y+.04,0,1)};items.push(c);sel=c.id;render();commit()});
