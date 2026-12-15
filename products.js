@@ -266,5 +266,131 @@ window.PRODUCTS = [
     "image": "images/cs-891.webp",
     "price": 19900,
     "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=891"
+  },
+  {
+    "name": "몽글몽글 푸들 쿠션 방석 커버 4color",
+    "tags": "핑크 뽀글이 부클",
+    "image": "images/cs-2672884.webp",
+    "price": 14900,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2672884"
+  },
+  {
+    "name": "빈티지 터치 코튼 린넨 커버 19color",
+    "tags": "코랄 핑크 레드 린넨",
+    "image": "images/cs-2679008.webp",
+    "price": 13800,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2679008"
+  },
+  {
+    "name": "빈티지 핸드 블록 커버 11종",
+    "tags": "블루 패턴 플라워",
+    "image": "images/cs-2682468.webp",
+    "price": 14700,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2682468"
+  },
+  {
+    "name": "무스 부클레 원형 쿠션 방석 커버",
+    "tags": "레드 버건디 원형 부클",
+    "image": "images/cs-2682663.webp",
+    "price": 27900,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2682663"
+  },
+  {
+    "name": "강아지 슬개골 안심 힐링 베드 2size, 4color",
+    "tags": "오렌지 강아지 반려견 펫 오트밀 블루 그레이",
+    "image": "images/cs-2683830.webp",
+    "price": 89900,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2683830"
+  },
+  {
+    "name": "자체제작 디셈버 레터링 자수 커버 45x45",
+    "tags": "레드 체크 크리스마스 레터링",
+    "image": "images/cs-2685446.webp",
+    "price": 14900,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2685446"
+  },
+  {
+    "name": "솜포함 베베 바디필로우 110x35",
+    "tags": "아이보리 바디필로우 롱",
+    "image": "images/cs-2668698.webp",
+    "price": 29900,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2668698"
+  },
+  {
+    "name": "고급 자가드 로이드 방석 커버",
+    "tags": "오트밀 베이지 자가드 방석",
+    "image": "images/cs-2673671.webp",
+    "price": 16900,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2673671"
+  },
+  {
+    "name": "폭신한 구름 쿠션 방석 커버 4color",
+    "tags": "핑크 퍼 털",
+    "image": "images/cs-2676807.webp",
+    "price": 15900,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2676807"
+  },
+  {
+    "name": "솜포함 삼각 탄탄 프리미엄 등쿠션",
+    "tags": "아이보리 삼각 등쿠션 베이비핑크 베이비블루 레몬옐로우 베이비민트 연그린 로즈핑크 연핑크 핑크 퍼플 레드 와인 주황 오렌지 옐로우 머스타드 그린 진그린 풀그린 스카이 스카이블루 에메랄드 블루 네이비 브라운 그레이",
+    "image": "images/cs-2678831.webp",
+    "price": 39900,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2678831"
+  },
+  {
+    "name": "빈티지 터치 솔리드 방석 커버",
+    "tags": "핑크 린넨 방석",
+    "image": "images/cs-2679126.webp",
+    "price": 13800,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2679126"
+  },
+  {
+    "name": "빈티지 핸드 블록 방석 커버",
+    "tags": "오렌지 피치 패턴 방석",
+    "image": "images/cs-2682473.webp",
+    "price": 13700,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2682473"
+  },
+  {
+    "name": "FABB MAVEL SUEDE COVER",
+    "tags": "머스타드 옐로우 스웨이드 웜베이지 리치브라운 뮤트 로즈 틸 네이비 딥그레이",
+    "image": "images/cs-2684604.webp",
+    "price": 27900,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2684604"
+  },
+  {
+    "name": "듀라론 파워냉감 등받이 등쿠션",
+    "tags": "화이트 냉감 등쿠션 눈꽃 스노우 다이아",
+    "image": "images/cs-2685246.webp",
+    "price": 39900,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2685246"
+  },
+  {
+    "name": "1+1 가을 플라워 오코텍스 커버 16종",
+    "tags": "오렌지 플라워 꽃 가을",
+    "image": "images/cs-2685394.webp",
+    "price": 23900,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2685394"
+  },
+  {
+    "name": "프리미엄 구름자리 절 명상방석",
+    "tags": "아이보리 명상 방석",
+    "image": "images/cs-2685421.webp",
+    "price": 46900,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2685421"
+  },
+  {
+    "name": "크리스마스 무비 시리즈 쿠션 커버 4종 50x50",
+    "tags": "크리스마스 레드 영화",
+    "image": "images/cs-2685478.webp",
+    "price": 10900,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2685478"
+  },
+  {
+    "name": "털박힘없는 말끔 쿠션 커버 5color",
+    "tags": "베이지 오트밀 반려동물",
+    "image": "images/cs-2685522.webp",
+    "price": 18900,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2685522"
   }
 ];
