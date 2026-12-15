@@ -20,7 +20,7 @@ header{background:var(--band);padding-top:max(18px,env(safe-area-inset-top,0px))
 h1{font:clamp(32px,8vw,44px)/1.05 "Do Hyeon",sans-serif;margin:0 0 6px}
 .lead{margin:0;color:var(--soft);font-size:15px}
 #stage{position:relative;display:flex;justify-content:center;background:light-dark(#efe7e2,#120e0f)}
-#cv{display:block;touch-action:none}
+#cv{display:block;touch-action:pan-y}
 #tip{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(20,14,16,.72);color:#fff;font-size:13px;padding:6px 12px;border-radius:999px;white-space:nowrap;pointer-events:none;max-width:calc(100% - 20px);overflow:hidden;text-overflow:ellipsis}
 section{padding-block:16px;border-bottom:1px solid var(--line)}
 h2{font:19px "Do Hyeon",sans-serif;margin:0 0 10px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
@@ -352,6 +352,13 @@ function pinchStart(){
  const s=get(sel);if(!s)return;const[a,b]=[...ptrs.values()];
  mode='pinch';moved=false;st={d:Math.hypot(b.x-a.x,b.y-a.y)||1,a:Math.atan2(b.y-a.y,b.x-a.x),mx:(a.x+b.x)/2,my:(a.y+b.y)/2,w:s.w,rot:s.rot,x:s.x,y:s.y};
 }
+// 휴대폰: 쿠션(또는 선택 표시)을 잡았을 때만 화면 스크롤을 막고, 빈 곳을 문지르면 화면이 내려가요
+cv.addEventListener('touchstart',e=>{
+ const r=cv.getBoundingClientRect(),hit=t=>{const p={x:t.clientX-r.left,y:t.clientY-r.top};
+  const s=get(sel);if(s){const w=s.w*W,h=hOf(s,w),l=local(s,p);if(Math.abs(l.x)<=w/2+40&&Math.abs(l.y)<=h/2+40)return true}
+  return items.some(it=>{const w=it.w*W,h=hOf(it,w),l=local(it,p);return Math.abs(l.x)<=w/2+8&&Math.abs(l.y)<=h/2+8})};
+ if((e.touches.length>1&&sel!=null)||[...e.changedTouches].some(hit))e.preventDefault();
+},{passive:false});
 cv.addEventListener('pointerdown',e=>{
  const p=pt(e);ptrs.set(e.pointerId,p);cv.setPointerCapture(e.pointerId);
  if(ptrs.size===2){if(mode==='mv'&&moved)commit();pinchStart();return}
