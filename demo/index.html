@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ko" data-base="../" data-try="../index.html">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>쿠션이야기 대보기 연결 예시</title>
+<meta name="claude:search" content="쿠션 쇼핑몰 화면 예시에서 '우리 집에 대보기' 버튼을 눌러 보는 체험 페이지. 메인 배너, 상품 상세 버튼, 모바일 하단 버튼을 눌러 대보기 화면을 열고, 구매하기를 누르면 실제 상품 페이지로 갑니다. PC 화면과 휴대폰 화면을 바꿔 볼 수 있어요.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#222;--soft:#777;--line:#eee;--acc:#2f55c9;--warm:#f6efe9;--pink:#e8b4a6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Pretendard,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+/* 예시 안내 막대 */
+#demo{background:#111;color:#fff;font-size:13px}
+#demo .wrap{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding-block:8px}
+#demo b{color:#ffd98a;font-weight:600}
+#seg{display:flex;background:#333;border-radius:99px;padding:3px}
+#seg button{border:0;background:none;color:#ccc;padding:6px 14px;border-radius:99px;min-height:32px}
+#seg button[aria-pressed=true]{background:#fff;color:#111;font-weight:600}
+/* 쇼핑몰 머리 */
+header{border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:5}
+header .wrap{display:flex;align-items:center;gap:24px;height:64px}
+.logo{font-size:22px;font-weight:800;letter-spacing:-.5px}
+header nav{display:flex;gap:20px;font-size:14px;color:#444}
+header .ic{margin-left:auto;display:flex;gap:16px;color:#444;font-size:14px}
+/* 메인 배너 */
+.hero{background:var(--warm);overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:20px;min-height:380px}
+.hero h1{font-size:clamp(30px,4vw,46px);line-height:1.15;margin:0 0 12px;letter-spacing:-1px}
+.hero p{color:#5b4a44;margin:0 0 22px;font-size:16px}
+.try{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:99px;background:var(--acc);color:#fff;font-weight:700;padding:14px 24px;font-size:16px;box-shadow:0 6px 18px #2f55c955}
+.try svg{width:20px;height:20px}
+.sofa{position:relative;aspect-ratio:16/10;align-self:end}
+.sofa .back{position:absolute;left:6%;right:6%;top:30%;bottom:22%;background:#c9b8a8;border-radius:28px 28px 8px 8px}
+.sofa .seat{position:absolute;left:2%;right:2%;bottom:10%;height:22%;background:#b9a796;border-radius:16px}
+.sofa .arm{position:absolute;bottom:10%;width:10%;height:42%;background:#ad9a88;border-radius:18px}
+.sofa .arm.l{left:0}.sofa .arm.r{right:0}
+.sofa .leg{position:absolute;bottom:4%;width:2%;height:7%;background:#6b5446}
+.sofa{cursor:pointer}.sofa img{position:absolute;bottom:26%;width:24%;filter:drop-shadow(0 8px 8px #0003);transition:transform .2s}.sofa:hover img{transform:translateY(-4px)}
+.hint{position:absolute;left:50%;top:12%;transform:translateX(-50%);z-index:2;background:#111c;color:#fff;font-size:13px;font-weight:600;padding:6px 12px;border-radius:99px;white-space:nowrap}
+/* 상품 목록 */
+section{padding:44px 0}
+h2{font-size:24px;margin:0 0 20px;letter-spacing:-.5px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 18px;list-style:none;margin:0;padding:0}
+.card .ph{position:relative;aspect-ratio:1;background:#f5f3f1;border-radius:6px;display:grid;place-items:center;overflow:hidden}
+.card .ph img{width:78%;height:78%;object-fit:contain}
+.card .nm{font-size:14px;margin:10px 0 2px}
+.card .pr{font-weight:700}
+.more{display:block;margin:28px auto 0;min-height:48px;padding:0 28px;border:1px solid #ccc;border-radius:99px;background:#fff;font-size:15px}
+.chip{position:absolute;right:8px;bottom:8px;border:0;border-radius:99px;background:#fffffff0;color:var(--acc);font-size:12px;font-weight:700;padding:6px 10px;box-shadow:0 2px 8px #0002}
+/* 상품 상세 */
+#detail .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;padding-block:36px}
+.big{background:#f5f3f1;aspect-ratio:1;border-radius:6px;display:grid;place-items:center}
+.big img{width:80%;height:80%;object-fit:contain}
+.crumb{font-size:13px;color:var(--soft);margin-bottom:8px}
+#detail h1{font-size:26px;margin:0 0 10px;letter-spacing:-.5px;line-height:1.3}
+.price{font-size:26px;font-weight:800;margin-bottom:18px}
+.row{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:12px 0;font-size:14px;color:#555}
+select{width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid #ddd;border-radius:6px;margin:6px 0 18px;background:#fff;color:var(--ink)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btns a,.btns button{display:grid;place-items:center;min-height:54px;border-radius:6px;font-weight:700;font-size:16px}
+.cart{border:1px solid #222;background:#fff}
+.buy{background:#222;color:#fff;border:0}
+.btns .tryw{grid-column:1/-1;display:flex;gap:8px;justify-content:center;align-items:center;background:#eef2ff;color:var(--acc);border:1.5px solid var(--acc)}
+.tryw small{font-weight:500;opacity:.8}
+.note{margin-top:14px;font-size:13px;color:var(--soft)}
+.back{display:inline-block;margin:18px 0 0;font-size:14px;color:var(--soft)}
+footer{background:#f7f7f7;color:#888;font-size:13px;padding:30px 0 120px}
+/* 모바일 */
+#fab,#mbar{display:none}
+@media(max-width:760px){
+ header .wrap{height:54px;justify-content:center}header nav,header .ic{display:none}
+ .hero .wrap{grid-template-columns:1fr;min-height:0;padding-top:28px;text-align:center}
+ .hero p{font-size:15px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 10px}
+ #detail .wrap{grid-template-columns:1fr;gap:16px;padding-top:0}
+ .big{margin:0 -20px;border-radius:0}
+ #detail .btns{display:none}
+ #fab{display:flex;position:fixed;right:14px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:6;border:0;border-radius:99px;background:var(--acc);color:#fff;font-weight:700;padding:12px 16px;gap:6px;align-items:center;box-shadow:0 8px 20px #2f55c966}
+ #fab svg{width:18px;height:18px}
+ body.d #fab{display:none}
+ body.d #mbar{display:grid;position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));grid-template-columns:1.1fr 1fr;gap:8px}
+ #mbar a,#mbar button{display:flex;gap:6px;justify-content:center;align-items:center;min-height:50px;border-radius:8px;font-weight:700;font-size:15px}
+ #mbar button{background:#eef2ff;color:var(--acc);border:1.5px solid var(--acc)}
+ #mbar svg{width:18px;height:18px}
+}
+/* 대보기 창 */
+#sheet{position:fixed;inset:0;z-index:20;display:none;background:#0008;align-items:center;justify-content:center}
+#sheet.on{display:flex}
+#sheet .box{position:relative;width:min(1080px,94vw);height:min(860px,92vh);background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 20px 60px #0006}
+#sheet iframe{width:100%;height:100%;border:0;display:block}
+#x{position:absolute;top:6px;right:10px;z-index:2;width:44px;height:44px;border-radius:99px;border:0;background:#111c;color:#fff;font-size:22px;line-height:1}
+@media(max-width:760px){#sheet .box{width:100vw;height:100%;border-radius:0}#sheet{background:#fff}#x{top:4px;right:8px;width:40px;height:40px}}
+/* 휴대폰 틀 */
+#phone{display:none;justify-content:center;padding:28px 16px 60px;background:#ececef;min-height:calc(100vh - 48px)}
+#phone .fr{width:390px;max-width:100%;height:min(820px,calc(100vh - 110px));border:12px solid #111;border-radius:46px;overflow:hidden;background:#fff;box-shadow:0 20px 50px #0003}
+#phone iframe{width:100%;height:100%;border:0}
+body.ph #phone{display:flex}body.ph #site{display:none}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<div id="demo"><div class="wrap"><span><b>예시 화면</b> · 실제 쇼핑몰이 아니에요. 버튼을 눌러 보세요. 구매하기는 진짜 상품 페이지로 가요.</span>
+ <div id="seg" role="group" aria-label="화면 크기"><button id="pc" aria-pressed="true">PC 화면</button><button id="mo" aria-pressed="false">모바일 화면</button></div></div></div>
+
+<div id="site">
+<header><div class="wrap"><a class="logo" href="#main">쿠션이야기</a><nav><a href="#main">신상품</a><a href="#main">쿠션커버</a><a href="#main">방석</a><a href="#main">솜포함</a><a href="#main">크리스마스</a></nav><div class="ic"><span>검색</span><span>로그인</span><span>장바구니</span></div></div></header>
+
+<main id="main">
+ <div class="hero"><div class="wrap">
+  <div><h1>사기 전에<br>우리 집 소파에 대보세요</h1><p>거실 사진 한 장이면 돼요. 사진은 휴대폰 밖으로 나가지 않아요.</p>
+   <button class="try" data-open=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10l9-6 9 6v10H3z"/><path d="M9 20v-6h6v6"/></svg>우리 집에 대보기</button></div>
+  <div class="sofa" id="sofa" data-open="" role="button" tabindex="0" aria-label="소파에 쿠션 대보기"><span class="hint">눌러서 대보기</span><div class="back"></div><div class="seat"></div><div class="arm l"></div><div class="arm r"></div><div class="leg" style="left:6%"></div><div class="leg" style="right:6%"></div></div>
+ </div></div>
+ <section><div class="wrap"><h2 id="gt">쿠션이야기 상품</h2><ul class="grid" id="grid"></ul><button class="more" id="more">상품 더 보기</button></div></section>
+</main>
+
+<main id="detail" hidden><div class="wrap">
+ <div class="big"><img id="dImg" alt=""></div>
+ <div>
+  <div class="crumb">홈 › 쿠션커버</div>
+  <h1 id="dName"></h1>
+  <div class="price" id="dPrice"></div>
+  <div class="row"><span>배송비</span><span>3,000원 (5만원 이상 무료)</span></div>
+  <label for="dCol" class="row" style="border-bottom:0;padding-bottom:0">색상</label>
+  <select id="dCol"></select>
+  <div class="btns">
+   <a class="cart" id="dCart" target="_blank" rel="noopener">장바구니</a>
+   <a class="buy" id="dBuy" target="_blank" rel="noopener">구매하기</a>
+   <button class="tryw" id="dTry"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10l9-6 9 6v10H3z"/><path d="M9 20v-6h6v6"/></svg>우리 집에 대보기 <small>내 거실 사진에 올려 보기</small></button>
+  </div>
+  <p class="note">장바구니·구매하기는 쿠션이야기 실제 상품 페이지를 새 창으로 열어요.</p>
+  <a class="back" href="#main">‹ 목록으로</a>
+ </div>
+</div></main>
+
+<footer><div class="wrap">쿠션이야기 · 연결 예시 페이지 (실제 쇼핑몰 화면을 흉내 낸 시안)</div></footer>
+
+<button id="fab" data-open=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10l9-6 9 6v10H3z"/><path d="M9 20v-6h6v6"/></svg>우리 집에 대보기</button>
+<div id="mbar"><button id="mTry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10l9-6 9 6v10H3z"/><path d="M9 20v-6h6v6"/></svg>우리 집에 대보기</button><a class="buy" id="mBuy" target="_blank" rel="noopener">구매하기</a></div>
+</div>
+
+<div id="phone"><div class="fr"><iframe id="pf" title="모바일 화면 미리보기"></iframe></div></div>
+
+<div id="sheet" role="dialog" aria-modal="true" aria-label="우리 집에 대보기"><div class="box"><button id="x" aria-label="닫기">×</button><iframe id="tf" title="우리 집에 대보기" allow="clipboard-write"></iframe></div></div>
+
+<script>
+// 예시에 쓸 상품 (상품번호 = 메이크샵 branduid)
+const PICK=['2673662','2681151','2682887','2683909','2685498','2674190','2679736','2684607'];
+const BASE=document.documentElement.dataset.base,TRY=document.documentElement.dataset.try;
+const s=document.createElement('script');s.src=BASE+'products.js';s.onload=start;document.head.appendChild(s);
+function start(){
+ const $=q=>document.querySelector(q);
+ const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+ const won=n=>n==null?'':n.toLocaleString('ko-KR')+'원';
+ const all=(window.PRODUCTS||[]).filter(p=>!p.hidden&&p.link);
+ const seen=new Set(),P=[...PICK.map(id=>all.find(p=>p.link.includes('branduid='+id))).filter(Boolean),...all].filter(p=>{const id=(p.link.match(/branduid=(\d+)/)||[])[1];if(!id||seen.has(id))return false;seen.add(id);p.id=id;return true});
+ const img=p=>BASE+(p.colors&&p.colors.length?p.colors[0].image:p.image);
+ const inFrame=new URLSearchParams(location.search).has('m');
+ if(inFrame)$('#demo').hidden=true;
+
+ // 배너 소파 위 쿠션
+ $('#sofa').insertAdjacentHTML('beforeend',P.slice(0,3).map((p,i)=>'<img alt="" data-open="'+p.id+'" src="'+esc(img(p))+'" style="left:'+(14+i*25)+'%">').join(''));
+ // 상품 카드
+ $('#sofa').dataset.open=P[0].id;let shown=12;const grid=()=>{$('#gt').textContent='쿠션이야기 상품 '+P.length+'개';$('#more').hidden=shown>=P.length;$('#grid').innerHTML=P.slice(0,shown).map(p=>'<li class="card"><a href="#p'+p.id+'"><div class="ph"><img alt="" loading="lazy" src="'+esc(img(p))+'"><button class="chip" data-open="'+p.id+'">대보기</button></div><div class="nm">'+esc(p.name)+'</div><div class="pr">'+won(p.price)+'</div></a></li>').join('')};grid();$('#more').onclick=()=>{shown+=24;grid()};
+
+ // 대보기 열기
+ let cur='';
+ function openTry(id){
+  $('#tf').src=TRY+(id?'?id='+id+'#p'+id:'');
+  $('#sheet').classList.add('on');document.body.style.overflow='hidden';$('#x').focus();
+ }
+ function closeTry(){$('#sheet').classList.remove('on');document.body.style.overflow='';$('#tf').src='about:blank'}
+ document.addEventListener('click',e=>{const b=e.target.closest("[data-open]");if(!b)return;e.preventDefault();e.stopPropagation();openTry(b.dataset.open||cur)});
+ $('#dTry').onclick=()=>openTry(cur);$('#mTry').onclick=()=>openTry(cur);
+ $('#x').onclick=closeTry;$('#sofa').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openTry(P[0].id)}};addEventListener('keydown',e=>{if(e.key==='Escape')closeTry()});
+
+ // 화면 전환: #main 또는 #p상품번호
+ function route(){
+  const m=location.hash.match(/^#p(\d+)$/),p=m&&P.find(x=>x.id===m[1]);
+  $('#main').hidden=!!p;$('#detail').hidden=!p;document.body.classList.toggle('d',!!p);cur=p?p.id:'';
+  if(p){$('#dImg').src=img(p);$('#dName').textContent=p.name;$('#dPrice').textContent=won(p.price);
+   $('#dCol').innerHTML=(p.colors&&p.colors.length?p.colors:[{name:'기본'}]).map(c=>'<option>'+esc(c.name)+'</option>').join('');
+   ['#dBuy','#dCart','#mBuy'].forEach(q=>$(q).href=p.link)}
+  scrollTo(0,0);
+ }
+ $('#dCol').onchange=e=>{const p=P.find(x=>x.id===cur);if(p&&p.colors&&p.colors[e.target.selectedIndex])$('#dImg').src=BASE+p.colors[e.target.selectedIndex].image};
+ addEventListener('hashchange',route);route();
+
+ // PC / 모바일 보기
+ function view(ph){document.body.classList.toggle('ph',ph);$('#pc').setAttribute('aria-pressed',!ph);$('#mo').setAttribute('aria-pressed',ph);
+  if(ph&&!$('#pf').src)$('#pf').src=location.pathname.split('/').pop()+'?m=1'+(location.hash||'')}
+ $('#pc').onclick=()=>view(false);$('#mo').onclick=()=>view(true);
+ if(!inFrame&&matchMedia('(max-width:760px)').matches)$('#seg').hidden=true;
+}
+</script>
+</body>
+</html>

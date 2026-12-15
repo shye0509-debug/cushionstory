@@ -1,0 +1,37 @@
+<!--
+  쿠션이야기 메이크샵 붙이기용 코드 (상품 상세페이지)
+  ─────────────────────────────────────────────
+  붙이는 곳: 메이크샵 관리자 > 디자인 관리 > 상품 상세 화면 HTML 편집
+            '구매하기' 버튼 바로 아래에 아래 전체를 붙여 넣으세요.
+  하는 일 : 주소창의 branduid(상품번호)를 읽어서, 누르면 그 쿠션이 올라간
+            '우리 집에 대보기' 화면을 창 위에 띄워요. (PC는 가운데 창, 모바일은 전체 화면)
+  대보기에 아직 없는 상품이면 버튼이 저절로 숨겨지지는 않아요. 화면에서
+  "아직 준비 중" 안내가 나오고 다른 쿠션을 고를 수 있어요.
+  TRYON 주소는 대보기 페이지가 올라간 곳이에요. 바뀌면 이 한 줄만 고치면 돼요.
+-->
+<button type="button" id="cs-try" style="display:flex;gap:8px;align-items:center;justify-content:center;width:100%;min-height:52px;margin-top:8px;border:1.5px solid #2f55c9;border-radius:6px;background:#eef2ff;color:#2f55c9;font-weight:700;font-size:16px;cursor:pointer">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10l9-6 9 6v10H3z"/><path d="M9 20v-6h6v6"/></svg>
+  우리 집에 대보기
+</button>
+<script>
+(function(){
+  var TRYON='https://shye0509-debug.github.io/cushionstory/';
+  var id=(location.search.match(/branduid=(\d+)/)||[])[1]||'';
+  var btn=document.getElementById('cs-try');if(!btn)return;
+  btn.onclick=function(){
+    var mobile=window.innerWidth<=760;
+    var bg=document.createElement('div');
+    bg.style.cssText='position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:'+(mobile?'#fff':'rgba(0,0,0,.5)');
+    var box=document.createElement('div');
+    box.style.cssText='position:relative;background:#fff;overflow:hidden;'+(mobile?'width:100%;height:100%':'width:min(1080px,94vw);height:min(860px,92vh);border-radius:16px');
+    var f=document.createElement('iframe');
+    f.src=TRYON+(id?'?id='+id:'');f.allow='clipboard-write';
+    f.style.cssText='width:100%;height:100%;border:0;display:block';
+    var x=document.createElement('button');x.type='button';x.innerHTML='&times;';x.setAttribute('aria-label','닫기');
+    x.style.cssText='position:absolute;right:12px;'+(mobile?'bottom:96px':'top:10px')+';width:44px;height:44px;border-radius:50%;border:0;background:rgba(17,17,17,.8);color:#fff;font-size:24px;cursor:pointer;z-index:2';
+    function close(){document.body.removeChild(bg);document.body.style.overflow=''}
+    x.onclick=close;bg.onclick=function(e){if(e.target===bg)close()};
+    box.appendChild(x);box.appendChild(f);bg.appendChild(box);document.body.appendChild(bg);document.body.style.overflow='hidden';
+  };
+})();
+</script>
