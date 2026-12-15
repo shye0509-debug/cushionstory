@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>쿠션이야기 상품 관리</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffdfb,#1a1416);--ink:light-dark(#2a1f1c,#f3eae6);--soft:light-dark(#6d5d58,#bfaea8);--band:light-dark(#f4d8ce,#3b2a2c);--card:light-dark(#fff,#241c1e);--line:light-dark(#ead9d1,#46383a);--acc:light-dark(#2f55c9,#93abff);--acc-ink:light-dark(#fff,#0f1530);--warn:light-dark(#b3261e,#ffb4ab);--chk:light-dark(#eee6e1,#2c2426)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.col{max-width:860px;margin-inline:auto}
+.pad{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{background:var(--band);padding-top:max(18px,env(safe-area-inset-top,0px));padding-bottom:14px}
+.brand{font:19px "Do Hyeon",sans-serif;margin:0 0 2px;color:var(--acc)}
+h1{font:clamp(28px,7vw,40px)/1.05 "Do Hyeon",sans-serif;margin:0 0 6px}
+.lead{margin:0;color:var(--soft);font-size:14px}
+h2{font:19px "Do Hyeon",sans-serif;margin:0}
+.btn{min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:500 15px "Noto Sans KR",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:700}
+.btn.on{border-color:var(--acc);color:var(--acc);font-weight:700}
+.btn.sm{min-height:36px;padding:0 10px;font-size:14px;border-radius:10px}
+.btn.dng{color:var(--warn)}
+.btn:disabled{opacity:.4;pointer-events:none}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#status{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding-block:12px;border-bottom:1px solid var(--line);font-size:14px;color:var(--soft)}
+#status b{color:var(--ink)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#c9b8b1;margin-right:6px}
+.dot.ok{background:#2e9b5b}
+#bar{display:flex;gap:8px;align-items:center;justify-content:space-between;padding-block:14px}
+#list{list-style:none;margin:0;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,390px),1fr))}
+.card{border:1.5px solid var(--line);border-radius:14px;background:var(--card);padding:10px;display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px}
+.card.hid{opacity:.55}
+.card.dirty{border-color:var(--acc)}
+.thumb{width:96px;height:96px;border-radius:10px;background:repeating-conic-gradient(var(--chk) 0 25%,transparent 0 50%) 0 0/16px 16px;display:grid;place-items:center;overflow:hidden;border:0;padding:0;cursor:pointer}
+.thumb img{max-width:100%;max-height:100%;object-fit:contain}
+.f{display:grid;gap:6px}
+.f input{width:100%;min-height:38px;padding:0 10px;border-radius:9px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:15px "Noto Sans KR",sans-serif}
+.f input.nm{font-weight:700}
+.f .two{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:6px}
+.acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.acts .sp{flex:1}
+.badge{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--band);color:var(--soft)}
+.badge.new{background:var(--acc);color:var(--acc-ink)}
+.empty{color:var(--soft);padding:20px 4px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:10px max(12px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px))}
+nav div{display:grid;grid-template-columns:1fr 1.6fr;gap:8px;max-width:860px;margin-inline:auto}
+nav .btn{min-height:52px}
+dialog{border:0;border-radius:18px;padding:16px;width:min(720px,96vw);max-height:96dvh;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(20,10,12,.6)}
+dialog h2{margin-bottom:10px}
+dialog p{margin:0 0 10px;font-size:14px;color:var(--soft)}
+dialog label{display:grid;gap:4px;font-size:14px;margin-bottom:10px}
+dialog input[type=text],dialog input[type=password]{min-height:44px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:15px "Noto Sans KR",sans-serif}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#edWrap{position:relative;border-radius:12px;overflow:hidden;background:repeating-conic-gradient(var(--chk) 0 25%,transparent 0 50%) 0 0/20px 20px;display:flex;justify-content:center;touch-action:none}
+#edWrap.light{background:#f3efe9}#edWrap.dark{background:#4a555c}
+#edCv{display:block;touch-action:none;cursor:none;max-width:100%}
+#edBusy{position:absolute;inset:0;display:grid;place-items:center;background:rgba(20,14,16,.55);color:#fff;font-size:15px;text-align:center;padding:20px}
+#edBusy[hidden]{display:none}
+.prog{width:min(260px,70%);height:8px;border-radius:9px;background:rgba(255,255,255,.25);margin:10px auto 0;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:#fff;transition:width .2s}
+.tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.tools input[type=range]{flex:1;min-width:120px;accent-color:var(--acc);height:36px}
+.tools .lbl{font-size:13px;color:var(--soft)}
+#toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:rgba(20,14,16,.85);color:#fff;padding:8px 14px;border-radius:999px;font-size:14px;z-index:20;max-width:92vw;text-align:center}
+#toast[hidden]{display:none}
+.help{font-size:13px;color:var(--soft);line-height:1.6}
+.help ol{padding-left:1.3em;margin:6px 0}
+code{font-size:12.5px;background:var(--chk);padding:1px 5px;border-radius:5px}
+</style>
+</head>
+<body>
+<header class="pad"><div class="col">
+  <p class="brand">쿠션이야기</p>
+  <h1>상품 관리</h1>
+  <p class="lead">"우리 집에 대보기"에 나오는 쿠션을 추가하고 고치는 곳이에요. 사진을 올리면 배경을 자동으로 지워 드려요.</p>
+</div></header>
+
+<div class="col pad">
+  <div id="status"><span><span class="dot" id="dot"></span><span id="stTxt">GitHub 연결 안 됨 · 저장은 파일 내려받기로만 돼요</span></span><button class="btn sm" id="setBtn">GitHub 연결 설정</button></div>
+  <div id="bar"><h2>상품 <small id="cnt" style="font:14px 'Noto Sans KR';color:var(--soft)"></small></h2><button class="btn pri" id="addBtn">＋ 상품 추가</button></div>
+  <ul id="list"></ul>
+  <p class="help" style="margin-top:18px">순서는 고객 화면 검색 목록 순서예요. 숨긴 상품은 고객 화면에 안 나와요. 바꾼 내용은 아래 <b>저장</b>을 눌러야 반영돼요.</p>
+</div>
+
+<nav><div>
+  <button class="btn" id="dlBtn">파일로 내려받기</button>
+  <button class="btn pri" id="saveBtn" disabled>저장해서 반영하기</button>
+</div></nav>
+
+<input class="vh" type="file" id="fileIn" accept="image/*">
+
+<!-- 누끼 편집 -->
+<dialog id="ed">
+  <h2 id="edTitle">배경 지우기</h2>
+  <div id="edWrap"><canvas id="edCv"></canvas><div id="edBusy"><div><span id="edMsg">준비 중…</span><div class="prog"><i id="edProg"></i></div></div></div></div>
+  <div class="tools">
+    <button class="btn sm on" id="tErase">지우개</button>
+    <button class="btn sm" id="tRestore">되살리기</button>
+    <span class="lbl">붓 크기</span><input type="range" id="brush" min="4" max="120" value="30">
+  </div>
+  <div class="tools">
+    <button class="btn sm" id="tUndo">되돌리기</button>
+    <button class="btn sm" id="tAuto">자동 다시 하기</button>
+    <button class="btn sm" id="tGhost">지운 부분 보기</button>
+    <span class="sp" style="flex:1"></span>
+    <span class="lbl">배경</span>
+    <button class="btn sm on" data-bgm="">격자</button><button class="btn sm" data-bgm="light">밝게</button><button class="btn sm" data-bgm="dark">소파색</button>
+  </div>
+  <div class="g2" style="margin-top:12px">
+    <button class="btn" id="edCancel">취소</button>
+    <button class="btn pri" id="edOk">이 사진 쓰기</button>
+  </div>
+</dialog>
+
+<!-- GitHub 설정 -->
+<dialog id="setDlg">
+  <h2>GitHub 연결 설정</h2>
+  <p>저장 버튼을 누르면 이 저장소에 바로 올라가고, 1~2분 뒤 고객 화면에 반영돼요. 이 정보는 이 기기 브라우저에만 저장돼요.</p>
+  <label>저장소 (아이디/저장소이름)<input type="text" id="sRepo" placeholder="예: cushionstory/cushion-try" autocomplete="off" autocapitalize="off"></label>
+  <div class="g2">
+    <label>브랜치<input type="text" id="sBranch" placeholder="main" autocomplete="off" autocapitalize="off"></label>
+    <label>폴더 (비워 두면 맨 위)<input type="text" id="sDir" placeholder="" autocomplete="off" autocapitalize="off"></label>
+  </div>
+  <label>접근 토큰<input type="password" id="sTok" placeholder="github_pat_…" autocomplete="off"></label>
+  <details class="help"><summary>토큰 만드는 법</summary>
+    <ol>
+      <li>github.com → 오른쪽 위 프로필 → Settings → Developer settings → Personal access tokens → <b>Fine-grained tokens</b> → Generate new token</li>
+      <li>Repository access: <b>Only select repositories</b> → 이 저장소만 고르기</li>
+      <li>Permissions → Repository permissions → <b>Contents: Read and write</b></li>
+      <li>만들어진 <code>github_pat_…</code> 를 여기에 붙여 넣기</li>
+    </ol>
+    토큰이 있어야만 저장할 수 있어서, 이 페이지 주소를 다른 사람이 알아도 상품을 바꿀 수 없어요. 휴대폰과 PC에서 각각 한 번씩 넣어 주세요.
+  </details>
+  <p id="sMsg" style="color:var(--acc);min-height:1.4em;margin-top:8px"></p>
+  <div class="g3">
+    <button class="btn dng" id="sClear">연결 끊기</button>
+    <button class="btn" id="sCancel">닫기</button>
+    <button class="btn pri" id="sOk">연결 확인</button>
+  </div>
+</dialog>
+
+<div id="toast" hidden></div>
+
+<script src="products.js"></script>
+<script type="module">
+const $=s=>document.querySelector(s);
+const qs=new URLSearchParams(location.search);
+// 자동 누끼 라이브러리 (브라우저 안에서 동작, 사진이 밖으로 나가지 않아요)
+const BG_LIB=qs.get('bglib')||'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm';
+const BG_DATA=qs.get('bgdata')||undefined;
+const MAXSRC=1600;   // 누끼 작업할 때 원본 최대 크기
+const OUTMAX=800;    // 저장되는 상품 사진 긴 변
+const PADR=.03;      // 저장할 때 가장자리 여백
+const HEADER=`// 쿠션이야기 상품 목록
+// 이 파일은 상품 관리 페이지(admin.html)에서 저장하면 자동으로 다시 만들어져요.
+// 직접 고쳐도 되지만, 관리 페이지에서 고치는 게 편해요.
+// name  : 화면에 보이는 상품 이름
+// tags  : 검색이 잘 되도록 넣는 단어 (띄어쓰기로 구분)
+// image : images 폴더 안 사진 파일 경로 (배경이 투명한 webp/png)
+// price : 가격(숫자, 원). 모르면 null
+// link  : 구매 페이지 주소. 모르면 null
+// hidden: true면 고객 화면에 안 나와요
+`;
+
+// ---------- 상태 ----------
+let products=[];      // {name,tags,image,price,link,hidden, _blob?, _url?, _key}
+let original='';      // 마지막으로 불러온/저장한 products 내용 (변경 확인용)
+let removedImages=new Set();
+let keySeq=1;
+const cfgKey='cushionAdminGH';
+let cfg=JSON.parse(localStorage.getItem(cfgKey)||'null')||{repo:'',branch:'main',dir:'',token:''};
+
+function toast(t,ms=2600){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,ms)}
+const clean=p=>{const o={name:p.name.trim(),tags:(p.tags||'').trim(),image:p.image,price:p.price==null||p.price===''?null:Number(p.price),link:p.link&&p.link.trim()?p.link.trim():null};if(p.hidden)o.hidden=true;return o};
+const snapshot=()=>JSON.stringify(products.map(clean));
+const dirty=()=>snapshot()!==original||products.some(p=>p._blob)||removedImages.size>0;
+function genJs(){return HEADER+'window.PRODUCTS = '+JSON.stringify(products.map(clean),null,2)+';\n'}
+function parseJs(txt){const i=txt.indexOf('[',txt.indexOf('PRODUCTS')),j=txt.lastIndexOf(']');if(i<0||j<i)throw new Error('products.js 형식을 읽을 수 없어요');return JSON.parse(txt.slice(i,j+1))}
+function setProducts(arr){products=arr.map(p=>({...p,_key:keySeq++}));original=snapshot();removedImages.clear();render()}
+const path=f=>(cfg.dir?cfg.dir.replace(/\/+$/,'')+'/':'')+f;
+const connected=()=>!!(cfg.repo&&cfg.token);
+
+// ---------- 목록 화면 ----------
+function render(){
+ const L=$('#list');L.innerHTML='';
+ $('#cnt').textContent=`${products.length}개 · 숨김 ${products.filter(p=>p.hidden).length}개`;
+ if(!products.length){L.innerHTML='<li class="empty">아직 상품이 없어요. "＋ 상품 추가"를 눌러 보세요.</li>'}
+ const base=original?JSON.parse(original):[];
+ products.forEach((p,i)=>{
+  const li=document.createElement('li');li.className='card'+(p.hidden?' hid':'');
+  const was=base.find(b=>b.image===p.image);
+  if(p._blob||!was||JSON.stringify(was)!==JSON.stringify(clean(p)))li.classList.add('dirty');
+  li.innerHTML=`<button class="thumb" title="사진 다듬기/바꾸기"><img alt=""></button>
+  <div class="f"><input class="nm" placeholder="상품 이름" aria-label="상품 이름">
+   <div class="two"><input inputmode="numeric" placeholder="가격(원)" aria-label="가격"><input type="url" placeholder="구매 링크 https://…" aria-label="구매 링크"></div>
+   <input placeholder="검색어 (예: 부클 아이보리 겨울)" aria-label="검색어"></div>
+  <div class="acts"><span class="badge"></span><span class="sp"></span>
+   <button class="btn sm" data-a="up" aria-label="위로">▲</button><button class="btn sm" data-a="down" aria-label="아래로">▼</button>
+   <button class="btn sm" data-a="hide"></button><button class="btn sm dng" data-a="del">삭제</button></div>`;
+  li.querySelector('img').src=p._url||p.image+(p._v?'?v='+p._v:'');
+  const [nm,pr,ln,tg]=li.querySelectorAll('input');
+  nm.value=p.name||'';pr.value=p.price??'';ln.value=p.link||'';tg.value=p.tags||'';
+  nm.oninput=()=>{p.name=nm.value;mark(li)};
+  pr.oninput=()=>{const v=pr.value.replace(/[^\d]/g,'');pr.value=v?Number(v).toLocaleString('ko-KR'):'';p.price=v?Number(v):null;mark(li)};
+  if(p.price!=null)pr.value=Number(p.price).toLocaleString('ko-KR');
+  ln.oninput=()=>{p.link=ln.value;mark(li)};
+  tg.oninput=()=>{p.tags=tg.value;mark(li)};
+  const bd=li.querySelector('.badge');bd.textContent=p._blob?(was||p._replaced?'사진 바뀜':'새 상품'):p.image.split('/').pop();if(p._blob)bd.classList.add('new');
+  li.querySelector('[data-a=hide]').textContent=p.hidden?'보이기':'숨기기';
+  li.querySelector('[data-a=up]').disabled=i===0;li.querySelector('[data-a=down]').disabled=i===products.length-1;
+  li.querySelector('.acts').onclick=e=>{const a=e.target.dataset.a;if(!a)return;
+   if(a==='up'){[products[i-1],products[i]]=[products[i],products[i-1]]}
+   if(a==='down'){[products[i+1],products[i]]=[products[i],products[i+1]]}
+   if(a==='hide')p.hidden=!p.hidden;
+   if(a==='del'){if(!confirm(`"${p.name||'이 상품'}"을(를) 삭제할까요? 저장해야 실제로 지워져요.`))return;products.splice(i,1);if(!p._blob||was)removedImages.add(p.image)}
+   render()};
+  li.querySelector('.thumb').onclick=()=>pickPhoto(p);
+  L.appendChild(li);
+ });
+ syncSave();
+}
+function mark(li){li.classList.add('dirty');syncSave()}
+function syncSave(){const d=dirty();$('#saveBtn').disabled=!d;$('#saveBtn').textContent=d?'저장해서 반영하기':'바뀐 내용 없음'}
+window.addEventListener('beforeunload',e=>{if(dirty()){e.preventDefault();e.returnValue=''}});
+
+// ---------- 사진 고르기 → 누끼 편집 ----------
+let target=null; // null이면 새 상품
+function pickPhoto(p){
+ target=p||null;
+ if(p){ // 기존 상품: 다듬기 또는 새 사진
+  const ch=confirm('새 사진으로 바꿀까요?\n\n확인: 새 사진 고르기\n취소: 지금 사진 조금 다듬기 (지우개만)');
+  if(!ch){openEditorFromCutout(p);return}
+ }
+ $('#fileIn').value='';$('#fileIn').click();
+}
+$('#addBtn').onclick=()=>pickPhoto(null);
+$('#fileIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+ try{const im=await loadImg(URL.createObjectURL(f));openEditor(im,true)}catch(err){toast('사진을 열 수 없어요: '+err.message)}};
+function loadImg(src){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('이미지 오류'));i.src=src})}
+
+// 편집 상태
+const ed=$('#ed'),ecv=$('#edCv'),eg=ecv.getContext('2d');
+let src=null,mask=null,undoStack=[],tool='erase',ghost=false,canRestore=true,scale=1,cursor=null;
+function canvasOf(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+function fitSrc(im){const k=Math.min(1,MAXSRC/Math.max(im.naturalWidth||im.width,im.naturalHeight||im.height));const c=canvasOf(Math.round((im.naturalWidth||im.width)*k),Math.round((im.naturalHeight||im.height)*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c}
+function layout(){
+ const maxW=Math.min(ed.clientWidth-32,688),maxH=Math.max(220,window.innerHeight*.56);
+ scale=Math.min(maxW/src.width,maxH/src.height);
+ const dpr=Math.min(2,devicePixelRatio||1);
+ ecv.style.width=Math.round(src.width*scale)+'px';ecv.style.height=Math.round(src.height*scale)+'px';
+ ecv.width=Math.round(src.width*scale*dpr);ecv.height=Math.round(src.height*scale*dpr);
+ draw();
+}
+function draw(){
+ if(!src)return;const W=ecv.width,H=ecv.height;eg.clearRect(0,0,W,H);
+ if(ghost){eg.globalAlpha=.28;eg.drawImage(src,0,0,W,H);eg.globalAlpha=1}
+ const t=composite();eg.drawImage(t,0,0,W,H);
+ if(cursor){const r=+$('#brush').value*scale*(W/parseFloat(ecv.style.width));eg.beginPath();eg.arc(cursor.x*W,cursor.y*H,r/2,0,7);eg.lineWidth=2;eg.strokeStyle='#fff';eg.stroke();eg.beginPath();eg.arc(cursor.x*W,cursor.y*H,r/2-2,0,7);eg.strokeStyle=tool==='erase'?'#e5484d':'#2e9b5b';eg.stroke()}
+}
+let compCache=null;
+function composite(){
+ if(compCache)return compCache;
+ const c=canvasOf(src.width,src.height),g=c.getContext('2d');g.drawImage(src,0,0);g.globalCompositeOperation='destination-in';g.drawImage(mask,0,0);
+ return compCache=c;
+}
+function pushUndo(){undoStack.push(mask.getContext('2d').getImageData(0,0,mask.width,mask.height));if(undoStack.length>25)undoStack.shift();$('#tUndo').disabled=false}
+function openEditorBase(title){
+ $('#edTitle').textContent=title;undoStack=[];$('#tUndo').disabled=true;compCache=null;
+ setTool('erase');ghost=false;$('#tGhost').classList.remove('on');
+ if(!ed.open)ed.showModal();requestAnimationFrame(layout);
+}
+async function openEditor(im,auto){
+ src=fitSrc(im);mask=canvasOf(src.width,src.height);const mg=mask.getContext('2d');mg.fillStyle='#000';mg.fillRect(0,0,mask.width,mask.height);
+ canRestore=true;$('#tRestore').disabled=false;$('#tAuto').disabled=false;
+ openEditorBase(target?'새 사진으로 바꾸기':'새 상품 사진');
+ if(auto)await autoCut();
+}
+async function openEditorFromCutout(p){
+ try{
+  const im=await loadImg(p._url||p.image+'?v='+Date.now());
+  src=fitSrc(im);mask=canvasOf(src.width,src.height);mask.getContext('2d').drawImage(src,0,0);
+  canRestore=false;$('#tRestore').disabled=true;$('#tAuto').disabled=true;
+  openEditorBase('사진 다듬기');
+ }catch(e){toast('사진을 불러올 수 없어요')}
+}
+let lib=null;
+async function autoCut(){
+ const busy=$('#edBusy'),msg=$('#edMsg'),bar=$('#edProg');busy.hidden=false;bar.style.width='0';
+ try{
+  msg.textContent=lib?'배경 지우는 중…':'처음 한 번은 AI 준비에 조금 걸려요 (약 40MB)…';
+  lib=lib||await import(BG_LIB);
+  const blob=await new Promise(r=>src.toBlob(r,'image/png'));
+  const seen={};
+  const out=await lib.removeBackground(blob,{model:'isnet_fp16',publicPath:BG_DATA,output:{format:'image/png'},
+   progress:(k,c,t)=>{if(t){seen[k]=c/t;const v=Object.values(seen);bar.style.width=Math.round(100*v.reduce((a,b)=>a+b,0)/v.length)+'%';if(/fetch/.test(k))msg.textContent='AI 준비 중… (처음 한 번만)';else msg.textContent='배경 지우는 중…'}}});
+  const res=await loadImg(URL.createObjectURL(out));
+  pushUndo();const mg=mask.getContext('2d');mg.clearRect(0,0,mask.width,mask.height);mg.drawImage(res,0,0,mask.width,mask.height);
+  compCache=null;draw();busy.hidden=true;
+  toast('배경을 지웠어요. 남은 부분은 지우개로, 잘린 부분은 되살리기로 다듬으세요.',4000);
+ }catch(e){console.error(e);msg.innerHTML='자동으로 지우지 못했어요.<br>지우개로 직접 지우거나, 인터넷 연결을 확인하고 "자동 다시 하기"를 눌러 주세요.';bar.style.width='0';setTimeout(()=>busy.hidden=true,3500)}
+}
+function setTool(t){tool=t;$('#tErase').classList.toggle('on',t==='erase');$('#tRestore').classList.toggle('on',t==='restore')}
+$('#tErase').onclick=()=>setTool('erase');$('#tRestore').onclick=()=>setTool('restore');
+$('#tGhost').onclick=()=>{ghost=!ghost;$('#tGhost').classList.toggle('on',ghost);draw()};
+$('#tUndo').onclick=()=>{const d=undoStack.pop();if(d){mask.getContext('2d').putImageData(d,0,0);compCache=null;draw()}$('#tUndo').disabled=!undoStack.length};
+$('#tAuto').onclick=()=>autoCut();
+$('#brush').oninput=()=>draw();
+document.querySelectorAll('[data-bgm]').forEach(b=>b.onclick=()=>{$('#edWrap').className=b.dataset.bgm;document.querySelectorAll('[data-bgm]').forEach(x=>x.classList.toggle('on',x===b))});
+// 붓질
+let painting=false,last=null;
+const ep=e=>{const r=ecv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height}};
+function stroke(a,b){
+ const g=mask.getContext('2d'),r=+$('#brush').value/2;
+ g.save();g.lineCap=g.lineJoin='round';g.lineWidth=r*2;
+ g.globalCompositeOperation=tool==='erase'?'destination-out':'source-over';g.strokeStyle=g.fillStyle='#000';
+ g.beginPath();g.moveTo(a.x*mask.width,a.y*mask.height);g.lineTo(b.x*mask.width,b.y*mask.height);g.stroke();
+ g.beginPath();g.arc(b.x*mask.width,b.y*mask.height,r,0,7);g.fill();g.restore();compCache=null;
+}
+ecv.addEventListener('pointerdown',e=>{if(!$('#edBusy').hidden)return;if(tool==='restore'&&!canRestore)return;ecv.setPointerCapture(e.pointerId);painting=true;pushUndo();last=ep(e);stroke(last,last);cursor=last;draw()});
+ecv.addEventListener('pointermove',e=>{const p=ep(e);cursor=e.pointerType==='touch'&&!painting?null:p;if(painting){stroke(last,p);last=p}draw()});
+const endP=()=>{painting=false;last=null};
+ecv.addEventListener('pointerup',endP);ecv.addEventListener('pointercancel',endP);
+ecv.addEventListener('pointerleave',()=>{cursor=null;draw()});
+window.addEventListener('resize',()=>{if(ed.open&&src)layout()});
+$('#edCancel').onclick=()=>ed.close();
+$('#edOk').onclick=async()=>{
+ const out=await finalize();if(!out){toast('남은 부분이 없어요. 되돌리기를 눌러 주세요.');return}
+ const url=URL.createObjectURL(out.blob);
+ if(target){
+  // 이미 올라간 사진을 바꿀 땐 새 파일 이름을 써요 (고객 브라우저에 옛 사진이 남아 보이지 않게)
+  const saved=original&&JSON.parse(original).some(b=>b.image===target.image);
+  if(saved){removedImages.add(target.image);target.image=nextImageName(out.ext)}
+  target._blob=out.blob;target._url=url;target._ext=out.ext;target._replaced=target._replaced||saved}
+ else{const image=nextImageName(out.ext);products.push({name:'',tags:'',image,price:null,link:null,_blob:out.blob,_url:url,_ext:out.ext,_key:keySeq++});}
+ ed.close();render();
+ if(!target){const ins=$('#list').lastElementChild?.querySelector('input.nm');ins?.focus();ins?.scrollIntoView({block:'center',behavior:'smooth'});toast('상품 이름과 가격, 링크를 넣어 주세요')}
+};
+// 투명 부분 잘라내고 크기 맞춰 webp로
+async function finalize(){
+ const c=composite(),g=c.getContext('2d'),{width:w,height:h}=c,d=g.getImageData(0,0,w,h).data;
+ let x0=w,y0=h,x1=-1,y1=-1;
+ for(let y=0;y<h;y++){const row=y*w*4;for(let x=0;x<w;x++){if(d[row+x*4+3]>12){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}}
+ if(x1<0)return null;
+ const bw=x1-x0+1,bh=y1-y0+1,pad=Math.round(Math.max(bw,bh)*PADR);
+ const k=Math.min(1,OUTMAX/(Math.max(bw,bh)+pad*2));
+ const o=canvasOf(Math.round((bw+pad*2)*k),Math.round((bh+pad*2)*k));const og=o.getContext('2d');og.imageSmoothingQuality='high';
+ og.drawImage(c,x0,y0,bw,bh,pad*k,pad*k,bw*k,bh*k);
+ let blob=await new Promise(r=>o.toBlob(r,'image/webp',.86)),ext='webp';
+ if(!blob||blob.type!=='image/webp'){blob=await new Promise(r=>o.toBlob(r,'image/png'));ext='png'} // 옛 사파리
+ return{blob,ext};
+}
+function nextImageName(ext){
+ let n=0;const all=[...products.map(p=>p.image),...removedImages];
+ all.forEach(s=>{const m=/cushion-(\d+)/.exec(s||'');if(m)n=Math.max(n,+m[1])});
+ return `images/cushion-${String(n+1).padStart(2,'0')}.${ext}`;
+}
+
+// ---------- 저장 전 확인 ----------
+function validate(){
+ const bad=products.findIndex(p=>!p.name||!p.name.trim());
+ if(bad>=0){toast('이름이 빈 상품이 있어요');$('#list').children[bad]?.querySelector('input.nm')?.focus();return false}
+ const badLink=products.findIndex(p=>p.link&&p.link.trim()&&!/^https?:\/\//.test(p.link.trim()));
+ if(badLink>=0){toast('구매 링크는 https:// 로 시작해야 해요');$('#list').children[badLink]?.querySelectorAll('input')[2]?.focus();return false}
+ return true;
+}
+// 사진 이름: 확장자가 바뀌었으면 이름도 바꿔요
+function finalizeNames(){products.forEach(p=>{if(p._blob&&p._ext&&!p.image.endsWith('.'+p._ext)){removedImages.add(p.image);p.image=p.image.replace(/\.\w+$/,'.'+p._ext)}})}
+const b64=buf=>{let s='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+const utf8b64=t=>b64(new TextEncoder().encode(t));
+
+// ---------- GitHub ----------
+async function gh(method,url,body){
+ const r=await fetch('https://api.github.com/repos/'+cfg.repo+url,{method,headers:{Authorization:'Bearer '+cfg.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,cache:'no-store'});
+ if(!r.ok){let m='';try{m=(await r.json()).message}catch{}const e=new Error(ghErr(r.status,m));e.status=r.status;throw e}
+ return r.status===204?null:r.json();
+}
+function ghErr(s,m){if(s===401)return'토큰이 맞지 않거나 만료됐어요';if(s===403)return'토큰에 쓰기 권한(Contents: Read and write)이 없어요';if(s===404)return'저장소나 파일을 찾을 수 없어요 (이름, 토큰 권한 확인)';if(s===409)return'저장소가 비어 있거나 충돌이 났어요';if(s===422)return'GitHub가 요청을 거절했어요: '+m;return`GitHub 오류 ${s} ${m}`}
+async function ghLoad(){
+ const f=await gh('GET',`/contents/${encodeURI(path('products.js'))}?ref=${encodeURIComponent(cfg.branch)}`);
+ const txt=new TextDecoder().decode(Uint8Array.from(atob(f.content.replace(/\n/g,'')),c=>c.charCodeAt(0)));
+ return parseJs(txt);
+}
+async function ghSave(){
+ const br=encodeURIComponent(cfg.branch);
+ const ref=await gh('GET',`/git/ref/heads/${br}`);
+ const head=await gh('GET',`/git/commits/${ref.object.sha}`);
+ // 다른 기기에서 먼저 저장했는지 확인
+ const remote=await ghLoad();
+ if(lastRemote!==null&&JSON.stringify(remote)!==lastRemote&&!confirm('다른 기기에서 먼저 저장한 내용이 있어요. 지금 화면 내용으로 덮어쓸까요?'))throw new Error('저장을 취소했어요');
+ const tree=[];
+ for(const p of products.filter(p=>p._blob)){
+  const blob=await gh('POST','/git/blobs',{content:b64(await p._blob.arrayBuffer()),encoding:'base64'});
+  tree.push({path:path(p.image),mode:'100644',type:'blob',sha:blob.sha});
+ }
+ const js=await gh('POST','/git/blobs',{content:utf8b64(genJs()),encoding:'base64'});
+ tree.push({path:path('products.js'),mode:'100644',type:'blob',sha:js.sha});
+ const keep=new Set(products.map(p=>p.image));
+ if(removedImages.size){
+  const full=await gh('GET',`/git/trees/${head.tree.sha}?recursive=1`);
+  const exist=new Set(full.tree.map(t=>t.path));
+  removedImages.forEach(im=>{if(!keep.has(im)&&exist.has(path(im)))tree.push({path:path(im),mode:'100644',type:'blob',sha:null})});
+ }
+ const nt=await gh('POST','/git/trees',{base_tree:head.tree.sha,tree});
+ const n=products.filter(p=>p._blob).length;
+ const msg='상품 목록 수정 (관리 페이지)'+(n?` · 사진 ${n}장`:'');
+ const cm=await gh('POST','/git/commits',{message:msg,tree:nt.sha,parents:[ref.object.sha]});
+ await gh('PATCH',`/git/refs/heads/${br}`,{sha:cm.sha});
+}
+let lastRemote=null;
+$('#saveBtn').onclick=async()=>{
+ if(!validate())return;
+ if(!connected()){toast('먼저 GitHub 연결 설정을 해 주세요. 지금은 "파일로 내려받기"만 할 수 있어요.',4000);openSettings();return}
+ const b=$('#saveBtn');b.disabled=true;b.textContent='저장 중…';
+ try{
+  finalizeNames();await ghSave();
+  const v=Date.now();products.forEach(p=>{if(p._blob){p._v=v;delete p._blob;delete p._ext}});
+  original=snapshot();lastRemote=JSON.stringify(products.map(clean));removedImages.clear();render();
+  toast('저장했어요! 1~2분 뒤 고객 화면에 반영돼요.',4500);
+ }catch(e){console.error(e);toast('저장하지 못했어요: '+e.message,5000);syncSave()}
+};
+
+// ---------- 파일로 내려받기 (GitHub 없이) ----------
+$('#dlBtn').onclick=async()=>{
+ if(!validate())return;finalizeNames();
+ const files=[{name:'products.js',data:new TextEncoder().encode(genJs())}];
+ for(const p of products.filter(p=>p._blob))files.push({name:p.image,data:new Uint8Array(await p._blob.arrayBuffer())});
+ const z=zip(files),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([z],{type:'application/zip'}));a.download='cushion-products.zip';a.click();
+ toast(files.length>1?`products.js와 새 사진 ${files.length-1}장을 묶어 내려받았어요. 압축을 풀어 같은 자리에 덮어쓰세요.`:'products.js를 내려받았어요. 같은 자리에 덮어쓰세요.',5000);
+};
+// 압축 없는 zip 만들기
+function crc32(u){let c,t=crc32.t;if(!t){t=crc32.t=new Uint32Array(256);for(let n=0;n<256;n++){c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c}}c=~0;for(let i=0;i<u.length;i++)c=t[(c^u[i])&255]^(c>>>8);return~c>>>0}
+function zip(files){
+ const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+ for(const f of files){
+  const nm=enc.encode(f.name),crc=crc32(f.data),sz=f.data.length;
+  const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint32(14,crc,true);h.setUint32(18,sz,true);h.setUint32(22,sz,true);h.setUint16(26,nm.length,true);
+  parts.push(h.buffer,nm,f.data);
+  const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint32(16,crc,true);c.setUint32(20,sz,true);c.setUint32(24,sz,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+  cen.push(c.buffer,nm);off+=30+nm.length+sz;
+ }
+ const cs=cen.reduce((a,b)=>a+(b.byteLength),0),e=new DataView(new ArrayBuffer(22));
+ e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+ return new Blob([...parts,...cen,e.buffer]);
+}
+
+// ---------- 설정 ----------
+function updStatus(){
+ $('#dot').classList.toggle('ok',connected());
+ $('#stTxt').innerHTML=connected()?`GitHub <b>${cfg.repo.replace(/[<>&]/g,'')}</b> 에 저장돼요`:'GitHub 연결 안 됨 · 저장은 파일 내려받기로만 돼요';
+}
+function openSettings(){$('#sRepo').value=cfg.repo;$('#sBranch').value=cfg.branch||'main';$('#sDir').value=cfg.dir;$('#sTok').value=cfg.token;$('#sMsg').textContent='';$('#setDlg').showModal()}
+$('#setBtn').onclick=openSettings;
+$('#sCancel').onclick=()=>$('#setDlg').close();
+$('#sClear').onclick=()=>{cfg={repo:'',branch:'main',dir:'',token:''};localStorage.removeItem(cfgKey);updStatus();$('#setDlg').close();toast('연결을 끊었어요')};
+$('#sOk').onclick=async()=>{
+ const repo=$('#sRepo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\.git$|\/$/g,'');
+ const next={repo,branch:$('#sBranch').value.trim()||'main',dir:$('#sDir').value.trim().replace(/^\/|\/$/g,''),token:$('#sTok').value.trim()};
+ if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){$('#sMsg').textContent='저장소는 "아이디/저장소이름" 형식으로 넣어 주세요';return}
+ if(!next.token){$('#sMsg').textContent='토큰을 넣어 주세요';return}
+ const prev=cfg;cfg=next;$('#sMsg').textContent='확인 중…';
+ try{
+  const info=await gh('GET','');
+  if(info.permissions&&!info.permissions.push)throw new Error('이 토큰으로는 저장소에 쓸 수 없어요');
+  let arr=null;try{arr=await ghLoad()}catch(e){if(e.status!==404)throw e}
+  localStorage.setItem(cfgKey,JSON.stringify(cfg));updStatus();
+  if(arr){
+   lastRemote=JSON.stringify(arr);
+   if(JSON.stringify(arr.map(clean))!==original&&(!dirty()||confirm('저장소의 상품 목록이 지금 화면과 달라요. 저장소 내용을 불러올까요? (저장 안 한 내용은 사라져요)')))setProducts(arr);
+  }
+  $('#setDlg').close();toast(arr?'연결됐어요':'연결됐어요. 저장소에 products.js가 아직 없어서 처음 저장할 때 만들어져요.',4000);
+ }catch(e){cfg=prev;$('#sMsg').textContent='연결 실패: '+e.message}
+};
+
+// ---------- 시작 ----------
+updStatus();
+setProducts(window.PRODUCTS||[]);
+if(connected()){ghLoad().then(arr=>{lastRemote=JSON.stringify(arr);if(JSON.stringify(arr.map(clean))!==original&&!dirty())setProducts(arr)}).catch(e=>toast('GitHub에서 불러오지 못했어요: '+e.message,5000))}
+</script>
+</body>
+</html>
