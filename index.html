@@ -58,6 +58,13 @@ dialog p{margin:0 0 10px;font-size:15px}
 #res em{font-style:normal;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--band);color:var(--soft)}
 #res em.real{background:var(--acc);color:var(--acc-ink)}
 #res .none{color:var(--soft);font-size:15px;padding:8px 2px}
+#cols{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+#cols[hidden]{display:none}
+#cols>span{font-size:14px;color:var(--soft);margin-right:2px}
+#cols button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:3px 12px 3px 3px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:500 14px "Noto Sans KR",sans-serif;cursor:pointer}
+#cols button i{width:36px;height:36px;border-radius:50%;background:light-dark(#efe7e2,#120e0f) center/contain no-repeat}
+#cols button[aria-pressed=true]{border-color:var(--acc);color:var(--acc);font-weight:700;box-shadow:0 0 0 1.5px var(--acc) inset}
+#res .cn{display:block;font-size:12px;color:var(--acc);font-weight:500}
 #buy{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px}
 #buy b{font-size:17px}
 #buy .tbd,#res .tbd,#cart .tbd{color:var(--soft);font-weight:400;font-size:13px}
@@ -83,6 +90,7 @@ a.btn[aria-disabled=true]{opacity:.45;pointer-events:none}
     <section id="selbox" aria-live="polite">
       <h2>선택한 쿠션 <small id="selName"></small></h2>
       <div id="selOn">
+        <div id="cols" hidden></div>
         <label class="row" for="size">크기 <input type="range" id="size" min="3" max="90" step="0.5"><output id="sizeV"></output></label>
         <label class="row" for="rot">각도 <input type="range" id="rot" min="-180" max="180" step="1"><output id="rotV"></output></label>
         <label class="row" for="lum">밝기 <input type="range" id="lum" min="-40" max="40" step="1"><output id="lumV"></output></label>
@@ -268,14 +276,31 @@ function layout(){
 }
 
 const won=n=>n==null?'':n.toLocaleString('ko-KR')+'원';
-const prodOf=it=>it&&/^prod\d+$/.test(it.f)?PROD[+it.f.slice(4)]:null;
+const prodOf=it=>{const m=it&&/^prod(\d+)/.exec(it.f);return m?PROD[+m[1]]:null};
+const colOf=it=>{const m=it&&/^prod\d+c(\d+)$/.exec(it.f);return m?+m[1]:0};
+const label=(p,c)=>p.cols?p.n+' · '+p.cols[c].name:p.n;
+// 상품 사진 불러오기 (색상별로 따로)
+function loadProd(i,c,done){const p=PROD[i],key='prod'+i+(c?'c'+c:'');if(imgs[key])return done(key);
+ const im=new Image();im.onload=()=>{imgs[key]=im;done(key)};im.onerror=()=>tip('상품 이미지를 불러오지 못했어요');im.src=p.cols?p.cols[c].image:p.img}
+function colorUi(s,pp){
+ const box=$('#cols');if(!pp||!pp.cols){box.hidden=true;box.innerHTML='';return}
+ const i=PROD.indexOf(pp),cur=colOf(s);box.hidden=false;
+ box.innerHTML='<span>색상</span>'+pp.cols.map((c,j)=>'<button data-c="'+j+'" aria-pressed="'+(j===cur)+'"><i style="background-image:url('+esc(c.image)+')"></i>'+esc(c.name)+'</button>').join('');
+ box.onclick=e=>{const b=e.target.closest('button');if(!b)return;const j=+b.dataset.c;if(j===colOf(get(sel)))return;
+  loadProd(i,j,key=>{const it=get(sel);if(!it||prodOf(it)!==pp)return;
+   const h0=hOf(it,it.w);it.f=key;it.n=label(pp,j);
+   // 높이가 같도록 너비를 맞춰요 (사진 비율이 조금 달라도 크기가 튀지 않게)
+   const h1=hOf(it,it.w);if(h1>0)it.w=it.w*h0/h1;
+   render();commit();tip(pp.cols[j].name+'(으)로 바꿨어요')})};
+}
 function buyLink(a,p){if(p.link){a.href=p.link;a.removeAttribute('aria-disabled');a.textContent='구매하기'}else{a.removeAttribute('href');a.setAttribute('aria-disabled','true');a.textContent='링크 준비 중'}}
 function ui(){
  const s=get(sel);$('#selOn').hidden=!s;$('#selOff').hidden=!!s;
  const pp=prodOf(s);
  $('#selName').textContent=s&&!pp?s.n||'':'';
  $('#buy').hidden=!pp;
- if(pp){$('#buyName').textContent=pp.n;$('#buyPrice').innerHTML=pp.price!=null?won(pp.price):'<span class="tbd">가격 확인 중</span>';buyLink($('#buyBtn'),pp)}
+ if(pp){$('#buyName').textContent=label(pp,colOf(s));$('#buyPrice').innerHTML=pp.price!=null?won(pp.price):'<span class="tbd">가격 확인 중</span>';buyLink($('#buyBtn'),pp)}
+ colorUi(s,pp);
  syncSl();$('#undo').disabled=hist.length<2;
 }
 function syncSl(){const s=get(sel);if(!s)return;const d=Math.round(s.rot*180/Math.PI);$('#size').value=s.w*100;$('#sizeV').textContent=Math.round(s.w*100)+'%';$('#rot').value=((d%360)+540)%360-180;$('#rotV').textContent=$('#rot').value+'°';$('#lum').value=s.b||0;$('#lumV').textContent=(s.b>0?'+':'')+(s.b||0)}
@@ -340,29 +365,30 @@ $('#roomIn').addEventListener('change',e=>load(e.target.files[0],im=>{const u0=u
 $('#prodBtn').addEventListener('click',()=>$('#prodIn').click());
 $('#prodIn').addEventListener('change',e=>load(e.target.files[0],im=>{const k='p'+nid;imgs[k]=im;add(k,'내 사진');e.target.value=''}));
 
-const PROD=(window.PRODUCTS||[]).filter(p=>!p.hidden).map(p=>({n:p.name,t:p.tags||'',img:p.image,price:p.price,link:p.link,real:1}));
+const PROD=(window.PRODUCTS||[]).filter(p=>!p.hidden).map(p=>{const cols=p.colors&&p.colors.length>1?p.colors:null;
+ return {n:p.name,t:(p.tags||'')+(cols?' '+cols.map(c=>c.name).join(' '):''),img:cols?cols[0].image:p.image,cols,price:p.price,link:p.link,real:1}});
 const norm=s=>s.toLowerCase().replace(/\s+/g,'');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 function showRes(){
  const q=norm($('#q').value),list=PROD.filter(p=>!q||norm(p.n+p.t).includes(q));
- $('#res').innerHTML=list.length?list.map(p=>{const i=PROD.indexOf(p),th='<i class="cut" style="background-image:url('+p.img+')"></i>';
-  return '<li><button data-p="'+i+'">'+th+'<span>'+esc(p.n)+'<span class="pr">'+(p.price!=null?won(p.price):'<span class="tbd">가격 확인 중</span>')+'</span></span>'+(p.real?'<em class="real">실제 상품</em>':'<em>예시</em>')+'</button></li>'}).join('')
+ $('#res').innerHTML=list.length?list.map(p=>{const i=PROD.indexOf(p);
+  // 검색어가 색상 이름과 맞으면 그 색상으로 보여 주고 올려요
+  const c=p.cols&&q?Math.max(0,p.cols.findIndex(k=>norm(k.name).includes(q)||q.includes(norm(k.name)))):0;
+  const th='<i class="cut" style="background-image:url('+esc(p.cols?p.cols[c].image:p.img)+')"></i>';
+  return '<li><button data-p="'+i+'" data-c="'+c+'">'+th+'<span>'+esc(p.n)+(p.cols?'<span class="cn">'+(c?esc(p.cols[c].name)+' · ':'')+p.cols.length+'가지 색상</span>':'')+'<span class="pr">'+(p.price!=null?won(p.price):'<span class="tbd">가격 확인 중</span>')+'</span></span>'+(p.real?'<em class="real">실제 상품</em>':'<em>예시</em>')+'</button></li>'}).join('')
   :'<li class="none">'+(PROD.length?'"'+esc($('#q').value)+'"에 맞는 상품이 없어요.':'상품 목록(products.js)을 불러오지 못했어요. index.html과 같은 폴더에 products.js와 images 폴더가 있어야 해요.')+'</li>';
 }
 $('#q').addEventListener('input',showRes);
 $('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const b=$('#res button');if(b)b.click()}});
 $('#res').addEventListener('click',e=>{
- const b=e.target.closest('button');if(!b)return;const p=PROD[b.dataset.p];
- const key='prod'+b.dataset.p;
- const go=()=>{add(key,p.n);tip(p.n+' 올렸어요')};
- if(imgs[key])return go();
- const im=new Image();im.onload=()=>{imgs[key]=im;go()};im.onerror=()=>tip('상품 이미지를 불러오지 못했어요');im.src=p.img;
+ const b=e.target.closest('button');if(!b)return;const i=+b.dataset.p,c=+b.dataset.c||0,p=PROD[i];
+ loadProd(i,c,key=>{add(key,label(p,c));tip(label(p,c)+' 올렸어요'+(p.cols?' · 아래에서 색상을 바꿀 수 있어요':''))});
 });
 showRes();
 
 let outC=null;
-function placed(){const seen=new Set(),out=[];items.forEach(it=>{const p=prodOf(it);if(p&&!seen.has(p)){seen.add(p);out.push(p)}});return out}
-function cart(){$('#cart').innerHTML=placed().map(p=>{const i=PROD.indexOf(p);return '<li><span>'+esc(p.n)+'<br>'+(p.price!=null?'<b>'+won(p.price)+'</b>':'<span class="tbd">가격 확인 중</span>')+'</span><a class="btn" data-ci="'+i+'" target="_blank" rel="noopener">구매하기</a></li>'}).join('');$('#cart').querySelectorAll('a').forEach(a=>buyLink(a,PROD[a.dataset.ci]))}
+function placed(){const seen=new Set(),out=[];items.forEach(it=>{const p=prodOf(it);if(p&&!seen.has(it.f)){seen.add(it.f);out.push({...p,n:label(p,colOf(it))})}});return out}
+function cart(){const ps=placed();$('#cart').innerHTML=ps.map((p,i)=>{return '<li><span>'+esc(p.n)+'<br>'+(p.price!=null?'<b>'+won(p.price)+'</b>':'<span class="tbd">가격 확인 중</span>')+'</span><a class="btn" data-ci="'+i+'" target="_blank" rel="noopener">구매하기</a></li>'}).join('');$('#cart').querySelectorAll('a').forEach(a=>buyLink(a,ps[a.dataset.ci]))}
 function exportImg(){
  const ow=Math.min(bw(),1600),oh=Math.round(ow*bh()/bw()),c=document.createElement('canvas');c.width=ow;c.height=oh;
  const g=c.getContext('2d');g.drawImage(bg,0,0,ow,oh);items.forEach(it=>drawItem(g,it,ow,oh));

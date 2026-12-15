@@ -48,6 +48,13 @@ h2{font:19px "Do Hyeon",sans-serif;margin:0}
 .badge{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--band);color:var(--soft)}
 .badge.new{background:var(--acc);color:var(--acc-ink)}
 .empty{color:var(--soft);padding:20px 4px}
+.cols{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--soft)}
+.chip{display:inline-flex;align-items:center;gap:4px;border:1.5px solid var(--line);border-radius:999px;padding:2px 4px 2px 2px;background:var(--bg)}
+.chip.rep{border-color:var(--acc)}
+.chip .cth{width:32px;height:32px;border-radius:50%;border:0;padding:0;background:repeating-conic-gradient(var(--chk) 0 25%,transparent 0 50%) 0 0/8px 8px;overflow:hidden;cursor:pointer}
+.chip .cth img{width:100%;height:100%;object-fit:contain}
+.chip input{width:5.5em;min-height:30px;border:0;background:transparent;color:var(--ink);font:14px "Noto Sans KR",sans-serif;padding:0 2px}
+.chip .x{border:0;background:none;color:var(--soft);font-size:16px;width:26px;height:30px;cursor:pointer}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:10px max(12px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px))}
 nav div{display:grid;grid-template-columns:1fr 1.6fr;gap:8px;max-width:860px;margin-inline:auto}
 nav .btn{min-height:52px}
@@ -168,6 +175,7 @@ const HEADER=`// 쿠션이야기 상품 목록
 // price : 가격(숫자, 원). 모르면 null
 // link  : 구매 페이지 주소. 모르면 null
 // hidden: true면 고객 화면에 안 나와요
+// colors: 색상이 여러 개면 [{name:색상 이름, image:사진}] 목록. 첫 번째가 대표 색상이고 image와 같아요
 `;
 
 // ---------- 상태 ----------
@@ -179,12 +187,19 @@ const cfgKey='cushionAdminGH';
 let cfg=JSON.parse(localStorage.getItem(cfgKey)||'null')||{repo:'',branch:'main',dir:'',token:''};
 
 function toast(t,ms=2600){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,ms)}
-const clean=p=>{const o={name:p.name.trim(),tags:(p.tags||'').trim(),image:p.image,price:p.price==null||p.price===''?null:Number(p.price),link:p.link&&p.link.trim()?p.link.trim():null};if(p.hidden)o.hidden=true;return o};
+const multi=p=>!!(p.colors&&p.colors.length>1);
+const hsOf=p=>multi(p)?p.colors:[p];                 // 사진을 가진 것들 (색상별 또는 상품 하나)
+const imagesOf=p=>hsOf(p).map(h=>h.image);
+const holders=()=>products.flatMap(hsOf);
+const origImages=()=>new Set((original?JSON.parse(original):[]).flatMap(imagesOf));
+const clean=p=>{const o={name:(p.name||'').trim(),tags:(p.tags||'').trim(),image:hsOf(p)[0].image,price:p.price==null||p.price===''?null:Number(p.price),link:p.link&&p.link.trim()?p.link.trim():null};
+ if(multi(p))o.colors=p.colors.map(c=>({name:(c.name||'').trim(),image:c.image}));
+ if(p.hidden)o.hidden=true;return o};
 const snapshot=()=>JSON.stringify(products.map(clean));
-const dirty=()=>snapshot()!==original||products.some(p=>p._blob)||removedImages.size>0;
+const dirty=()=>snapshot()!==original||holders().some(h=>h._blob)||removedImages.size>0;
 function genJs(){return HEADER+'window.PRODUCTS = '+JSON.stringify(products.map(clean),null,2)+';\n'}
 function parseJs(txt){const i=txt.indexOf('[',txt.indexOf('PRODUCTS')),j=txt.lastIndexOf(']');if(i<0||j<i)throw new Error('products.js 형식을 읽을 수 없어요');return JSON.parse(txt.slice(i,j+1))}
-function setProducts(arr){products=arr.map(p=>({...p,_key:keySeq++}));original=snapshot();removedImages.clear();render()}
+function setProducts(arr){products=arr.map(p=>({...p,colors:p.colors?p.colors.map(c=>({...c})):undefined,_key:keySeq++}));original=snapshot();removedImages.clear();render()}
 const path=f=>(cfg.dir?cfg.dir.replace(/\/+$/,'')+'/':'')+f;
 const connected=()=>!!(cfg.repo&&cfg.token);
 
@@ -196,33 +211,50 @@ function render(){
  const base=original?JSON.parse(original):[];
  products.forEach((p,i)=>{
   const li=document.createElement('li');li.className='card'+(p.hidden?' hid':'');
-  const was=base.find(b=>b.image===p.image);
-  if(p._blob||!was||JSON.stringify(was)!==JSON.stringify(clean(p)))li.classList.add('dirty');
+  const hs=hsOf(p),h0=hs[0],nb=hs.some(h=>h._blob);
+  const was=base.find(b=>imagesOf(b).some(im=>imagesOf(p).includes(im)))||base.find(b=>p._replaced&&b.name===p.name);
+  if(nb||!was||JSON.stringify(was)!==JSON.stringify(clean(p)))li.classList.add('dirty');
   li.innerHTML=`<button class="thumb" title="사진 다듬기/바꾸기"><img alt=""></button>
   <div class="f"><input class="nm" placeholder="상품 이름" aria-label="상품 이름">
    <div class="two"><input inputmode="numeric" placeholder="가격(원)" aria-label="가격"><input type="url" placeholder="구매 링크 https://…" aria-label="구매 링크"></div>
    <input placeholder="검색어 (예: 부클 아이보리 겨울)" aria-label="검색어"></div>
+  <div class="cols"><span>색상</span><span class="chips"></span><button class="btn sm" data-a="addc">＋ 색상 추가</button></div>
   <div class="acts"><span class="badge"></span><span class="sp"></span>
    <button class="btn sm" data-a="up" aria-label="위로">▲</button><button class="btn sm" data-a="down" aria-label="아래로">▼</button>
    <button class="btn sm" data-a="hide"></button><button class="btn sm dng" data-a="del">삭제</button></div>`;
-  li.querySelector('img').src=p._url||p.image+(p._v?'?v='+p._v:'');
-  const [nm,pr,ln,tg]=li.querySelectorAll('input');
+  const srcOf=h=>h._url||h.image+(h._v?'?v='+h._v:'');
+  li.querySelector('.thumb img').src=srcOf(h0);
+  const chips=li.querySelector('.chips');
+  if(multi(p)){
+   p.colors.forEach((c,j)=>{const sp=document.createElement('span');sp.className='chip'+(j?'':' rep');
+    sp.innerHTML=`<button class="cth" title="${j?'대표 색상으로':'대표 색상'}"><img alt=""></button><input aria-label="색상 이름" placeholder="색상 이름"><button class="x" aria-label="이 색상 빼기">×</button>`;
+    sp.querySelector('img').src=srcOf(c);const inp=sp.querySelector('input');inp.value=c.name||'';
+    inp.oninput=()=>{c.name=inp.value;mark(li)};
+    sp.querySelector('.cth').onclick=()=>{if(!j)return pickPhoto(c);p.colors.unshift(...p.colors.splice(j,1));render()};
+    sp.querySelector('.x').onclick=()=>{if(!confirm(`"${c.name||'이 색상'}"을(를) 뺄까요?`))return;
+     p.colors.splice(j,1);if(origImages().has(c.image))removedImages.add(c.image);
+     if(p.colors.length===1){const k=p.colors[0];Object.assign(p,{image:k.image,_blob:k._blob,_url:k._url,_ext:k._ext,_v:k._v});delete p.colors}
+     render()};
+    chips.appendChild(sp)});
+  }else chips.textContent='한 가지';
+  const [nm,pr,ln,tg]=li.querySelectorAll('.f input');
   nm.value=p.name||'';pr.value=p.price??'';ln.value=p.link||'';tg.value=p.tags||'';
   nm.oninput=()=>{p.name=nm.value;mark(li)};
   pr.oninput=()=>{const v=pr.value.replace(/[^\d]/g,'');pr.value=v?Number(v).toLocaleString('ko-KR'):'';p.price=v?Number(v):null;mark(li)};
   if(p.price!=null)pr.value=Number(p.price).toLocaleString('ko-KR');
   ln.oninput=()=>{p.link=ln.value;mark(li)};
   tg.oninput=()=>{p.tags=tg.value;mark(li)};
-  const bd=li.querySelector('.badge');bd.textContent=p._blob?(was||p._replaced?'사진 바뀜':'새 상품'):p.image.split('/').pop();if(p._blob)bd.classList.add('new');
+  const bd=li.querySelector('.badge');bd.textContent=nb?(was||p._replaced?'새 사진 있음':'새 상품'):(multi(p)?p.colors.length+'가지 색상':h0.image.split('/').pop());if(nb)bd.classList.add('new');
   li.querySelector('[data-a=hide]').textContent=p.hidden?'보이기':'숨기기';
   li.querySelector('[data-a=up]').disabled=i===0;li.querySelector('[data-a=down]').disabled=i===products.length-1;
+  li.querySelector('[data-a=addc]').onclick=()=>pickColor(p);
   li.querySelector('.acts').onclick=e=>{const a=e.target.dataset.a;if(!a)return;
    if(a==='up'){[products[i-1],products[i]]=[products[i],products[i-1]]}
    if(a==='down'){[products[i+1],products[i]]=[products[i],products[i+1]]}
    if(a==='hide')p.hidden=!p.hidden;
-   if(a==='del'){if(!confirm(`"${p.name||'이 상품'}"을(를) 삭제할까요? 저장해야 실제로 지워져요.`))return;products.splice(i,1);if(!p._blob||was)removedImages.add(p.image)}
+   if(a==='del'){if(!confirm(`"${p.name||'이 상품'}"을(를) 삭제할까요? 저장해야 실제로 지워져요.`))return;products.splice(i,1);const oi=origImages();imagesOf(p).forEach(im=>{if(oi.has(im))removedImages.add(im)})}
    render()};
-  li.querySelector('.thumb').onclick=()=>pickPhoto(p);
+  li.querySelector('.thumb').onclick=()=>pickPhoto(h0);
   L.appendChild(li);
  });
  syncSave();
@@ -233,8 +265,10 @@ window.addEventListener('beforeunload',e=>{if(dirty()){e.preventDefault();e.retu
 
 // ---------- 사진 고르기 → 누끼 편집 ----------
 let target=null; // null이면 새 상품
+let colorFor=null; // 색상 추가할 상품
+function pickColor(p){colorFor=p;target=null;$('#fileIn').value='';$('#fileIn').click()}
 function pickPhoto(p){
- target=p||null;
+ colorFor=null;target=p||null;
  if(p){ // 기존 상품: 다듬기 또는 새 사진
   const ch=confirm('새 사진으로 바꿀까요?\n\n확인: 새 사진 고르기\n취소: 지금 사진 조금 다듬기 (지우개만)');
   if(!ch){openEditorFromCutout(p);return}
@@ -280,7 +314,7 @@ function openEditorBase(title){
 async function openEditor(im,auto){
  src=fitSrc(im);mask=canvasOf(src.width,src.height);const mg=mask.getContext('2d');mg.fillStyle='#000';mg.fillRect(0,0,mask.width,mask.height);
  canRestore=true;$('#tRestore').disabled=false;$('#tAuto').disabled=false;
- openEditorBase(target?'새 사진으로 바꾸기':'새 상품 사진');
+ openEditorBase(colorFor?`색상 추가 · ${colorFor.name||'상품'}`:target?'새 사진으로 바꾸기':'새 상품 사진');
  if(auto)await autoCut();
 }
 async function openEditorFromCutout(p){
@@ -336,9 +370,16 @@ $('#edOk').onclick=async()=>{
  const url=URL.createObjectURL(out.blob);
  if(target){
   // 이미 올라간 사진을 바꿀 땐 새 파일 이름을 써요 (고객 브라우저에 옛 사진이 남아 보이지 않게)
-  const saved=original&&JSON.parse(original).some(b=>b.image===target.image);
+  const saved=origImages().has(target.image);
   if(saved){removedImages.add(target.image);target.image=nextImageName(out.ext)}
   target._blob=out.blob;target._url=url;target._ext=out.ext;target._replaced=target._replaced||saved}
+ else if(colorFor){
+  const p=colorFor;
+  if(!multi(p)){const nm0=prompt('지금 대표 사진은 무슨 색인가요? (예: 아이보리)','')||'기본';
+   p.colors=[{name:nm0.trim(),image:p.image,_blob:p._blob,_url:p._url,_ext:p._ext,_v:p._v}];delete p._blob;delete p._url;delete p._ext}
+  const nm=prompt('새로 추가한 사진의 색상 이름은요? (예: 그린)','')||('색상'+(p.colors.length+1));
+  p.colors.push({name:nm.trim(),image:nextImageName(out.ext),_blob:out.blob,_url:url,_ext:out.ext});
+ }
  else{const image=nextImageName(out.ext);products.push({name:'',tags:'',image,price:null,link:null,_blob:out.blob,_url:url,_ext:out.ext,_key:keySeq++});}
  ed.close();render();
  if(!target){const ins=$('#list').lastElementChild?.querySelector('input.nm');ins?.focus();ins?.scrollIntoView({block:'center',behavior:'smooth'});toast('상품 이름과 가격, 링크를 넣어 주세요')}
@@ -358,7 +399,7 @@ async function finalize(){
  return{blob,ext};
 }
 function nextImageName(ext){
- let n=0;const all=[...products.map(p=>p.image),...removedImages];
+ let n=0;const all=[...holders().map(h=>h.image),...removedImages];
  all.forEach(s=>{const m=/cushion-(\d+)/.exec(s||'');if(m)n=Math.max(n,+m[1])});
  return `images/cushion-${String(n+1).padStart(2,'0')}.${ext}`;
 }
@@ -367,12 +408,14 @@ function nextImageName(ext){
 function validate(){
  const bad=products.findIndex(p=>!p.name||!p.name.trim());
  if(bad>=0){toast('이름이 빈 상품이 있어요');$('#list').children[bad]?.querySelector('input.nm')?.focus();return false}
+ const badC=products.findIndex(p=>multi(p)&&p.colors.some(c=>!c.name||!c.name.trim()));
+ if(badC>=0){toast('이름이 빈 색상이 있어요');$('#list').children[badC]?.querySelector('.chip input')?.focus();return false}
  const badLink=products.findIndex(p=>p.link&&p.link.trim()&&!/^https?:\/\//.test(p.link.trim()));
- if(badLink>=0){toast('구매 링크는 https:// 로 시작해야 해요');$('#list').children[badLink]?.querySelectorAll('input')[2]?.focus();return false}
+ if(badLink>=0){toast('구매 링크는 https:// 로 시작해야 해요');$('#list').children[badLink]?.querySelectorAll('.f input')[2]?.focus();return false}
  return true;
 }
 // 사진 이름: 확장자가 바뀌었으면 이름도 바꿔요
-function finalizeNames(){products.forEach(p=>{if(p._blob&&p._ext&&!p.image.endsWith('.'+p._ext)){removedImages.add(p.image);p.image=p.image.replace(/\.\w+$/,'.'+p._ext)}})}
+function finalizeNames(){holders().forEach(p=>{if(p._blob&&p._ext&&!p.image.endsWith('.'+p._ext)){removedImages.add(p.image);p.image=p.image.replace(/\.\w+$/,'.'+p._ext)}})}
 const b64=buf=>{let s='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
 const utf8b64=t=>b64(new TextEncoder().encode(t));
 
@@ -396,20 +439,20 @@ async function ghSave(){
  const remote=await ghLoad();
  if(lastRemote!==null&&JSON.stringify(remote)!==lastRemote&&!confirm('다른 기기에서 먼저 저장한 내용이 있어요. 지금 화면 내용으로 덮어쓸까요?'))throw new Error('저장을 취소했어요');
  const tree=[];
- for(const p of products.filter(p=>p._blob)){
+ for(const p of holders().filter(p=>p._blob)){
   const blob=await gh('POST','/git/blobs',{content:b64(await p._blob.arrayBuffer()),encoding:'base64'});
   tree.push({path:path(p.image),mode:'100644',type:'blob',sha:blob.sha});
  }
  const js=await gh('POST','/git/blobs',{content:utf8b64(genJs()),encoding:'base64'});
  tree.push({path:path('products.js'),mode:'100644',type:'blob',sha:js.sha});
- const keep=new Set(products.map(p=>p.image));
+ const keep=new Set(holders().map(h=>h.image));
  if(removedImages.size){
   const full=await gh('GET',`/git/trees/${head.tree.sha}?recursive=1`);
   const exist=new Set(full.tree.map(t=>t.path));
   removedImages.forEach(im=>{if(!keep.has(im)&&exist.has(path(im)))tree.push({path:path(im),mode:'100644',type:'blob',sha:null})});
  }
  const nt=await gh('POST','/git/trees',{base_tree:head.tree.sha,tree});
- const n=products.filter(p=>p._blob).length;
+ const n=holders().filter(p=>p._blob).length;
  const msg='상품 목록 수정 (관리 페이지)'+(n?` · 사진 ${n}장`:'');
  const cm=await gh('POST','/git/commits',{message:msg,tree:nt.sha,parents:[ref.object.sha]});
  await gh('PATCH',`/git/refs/heads/${br}`,{sha:cm.sha});
@@ -421,7 +464,7 @@ $('#saveBtn').onclick=async()=>{
  const b=$('#saveBtn');b.disabled=true;b.textContent='저장 중…';
  try{
   finalizeNames();await ghSave();
-  const v=Date.now();products.forEach(p=>{if(p._blob){p._v=v;delete p._blob;delete p._ext}});
+  const v=Date.now();holders().forEach(p=>{if(p._blob){p._v=v;delete p._blob;delete p._ext}});
   original=snapshot();lastRemote=JSON.stringify(products.map(clean));removedImages.clear();render();
   toast('저장했어요! 1~2분 뒤 고객 화면에 반영돼요.',4500);
  }catch(e){console.error(e);toast('저장하지 못했어요: '+e.message,5000);syncSave()}
@@ -431,7 +474,7 @@ $('#saveBtn').onclick=async()=>{
 $('#dlBtn').onclick=async()=>{
  if(!validate())return;finalizeNames();
  const files=[{name:'products.js',data:new TextEncoder().encode(genJs())}];
- for(const p of products.filter(p=>p._blob))files.push({name:p.image,data:new Uint8Array(await p._blob.arrayBuffer())});
+ for(const p of holders().filter(p=>p._blob))files.push({name:p.image,data:new Uint8Array(await p._blob.arrayBuffer())});
  const z=zip(files),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([z],{type:'application/zip'}));a.download='cushion-products.zip';a.click();
  toast(files.length>1?`products.js와 새 사진 ${files.length-1}장을 묶어 내려받았어요. 압축을 풀어 같은 자리에 덮어쓰세요.`:'products.js를 내려받았어요. 같은 자리에 덮어쓰세요.',5000);
 };
