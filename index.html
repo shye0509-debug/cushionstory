@@ -200,14 +200,35 @@ dialog::backdrop{background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(6px);ba
 .sheet h3{margin:0 0 16px;font-size:24px;font-weight:700;letter-spacing:-.03em;text-align:center}
 dialog img{display:block;width:100%;max-height:52vh;object-fit:contain;border-radius:16px;background:var(--tile);-webkit-touch-callout:default}
 .hint{margin:10px 0 0;font-size:14px;color:var(--soft);text-align:center}
-#cart{list-style:none;margin:16px 0 0;padding:0}
-#cart:empty{display:none}
-#cart li{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.35}
-#cart li>span{flex:1}
-#cart b{font-weight:600}
-#cart a.pill{min-height:32px;padding:0 14px;font-size:14px}
-#msg{margin:10px 0 0;min-height:1.4em;font-size:14px;color:var(--blue);text-align:center}
-.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+/* 보내기 버튼 줄 */
+.shr{display:flex;justify-content:center;gap:10px;margin:18px 0 0}
+.shr>*{flex:1;max-width:96px;display:grid;justify-items:center;gap:7px;padding:0;border:0;background:none;color:var(--ink);font-size:12.5px;font-weight:500;text-decoration:none;line-height:1.2;text-align:center}
+.shr .sc{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--fill);transition:transform .25s var(--ease),background .2s}
+.shr>*:hover .sc{background:var(--fill2)}
+.shr>*:active .sc{transform:scale(.93)}
+.shr svg.i{width:24px;height:24px}
+.shr small{display:block;font-size:11px;font-weight:400;color:var(--faint)}
+.shr .kk .sc{background:#fee500;color:#191919}
+.shr .main .sc{background:var(--blue);color:#fff}
+/* 사진 속 쿠션 구매 목록 */
+.ch{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:26px 0 4px;padding-top:18px;border-top:1px solid var(--line)}
+.ch b{font-size:19px;font-weight:700;letter-spacing:-.02em}
+.ch span{font-size:14px;color:var(--soft)}
+.ch span b{font-size:15px;color:var(--ink);font-weight:600;letter-spacing:0}
+#cart{list-style:none;margin:0;padding:0}
+#cart li{display:flex;align-items:center;gap:12px;padding:12px 0;font-size:15px;line-height:1.35}
+#cart li+li{border-top:1px solid var(--line)}
+#cart .ci{width:56px;height:56px;border-radius:14px;flex:none;background:var(--tile) center/82% no-repeat}
+#cart li>span{flex:1;min-width:0;display:grid;gap:2px}
+#cart .cn{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cart .cc{font-size:13px;color:var(--soft)}
+#cart .cp{font-size:14px}
+#cart a.pill{min-height:34px;padding:0 15px;font-size:14px;flex:none}
+#cart a[aria-disabled]{background:var(--fill);color:var(--faint);pointer-events:none}
+.cnote{margin:8px 0 0;padding:12px 14px;border-radius:14px;background:var(--tile);font-size:13px;color:var(--soft);line-height:1.5}
+.cnote:empty{display:none}
+#msg{margin:12px 0 0;min-height:1.4em;font-size:14px;color:var(--blue);text-align:center}
+.btns{display:grid;gap:10px;margin-top:6px}
 .btns .pill{min-height:50px;border-radius:14px}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -228,6 +249,10 @@ dialog img{display:block;width:100%;max-height:52vh;object-fit:contain;border-ra
  <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-8 9"/></symbol>
  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+ <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3.5"/><path d="m7.5 8 4.5-4.5L16.5 8"/><path d="M8 11H6.5A2 2 0 0 0 4.5 13v6a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2H16"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></symbol>
+ <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+ <symbol id="i-talk" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 4C6.8 4 2.6 7.3 2.6 11.4c0 2.6 1.7 4.9 4.3 6.2l-1 3.6c-.1.3.3.6.6.4l4.2-2.8c.4 0 .9.1 1.3.1 5.2 0 9.4-3.3 9.4-7.5S17.2 4 12 4z"/></symbol>
  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
 </svg>
 
@@ -301,20 +326,27 @@ dialog img{display:block;width:100%;max-height:52vh;object-fit:contain;border-ra
 <nav aria-label="주요 동작"><div>
   <button class="icb" id="undo" aria-label="되돌리기" title="되돌리기"><svg class="i"><use href="#i-undo"/></svg></button>
   <button class="pill" id="roomBtn"><svg class="i"><use href="#i-cam"/></svg>거실 사진 올리기</button>
-  <button class="icb" id="save" aria-label="이미지로 저장" title="저장"><svg class="i"><use href="#i-save"/></svg></button>
+  <button class="icb" id="save" aria-label="사진 저장·보내기" title="저장·보내기"><svg class="i"><use href="#i-share"/></svg></button>
 </div></nav>
 <input class="vh" type="file" id="roomIn" accept="image/*">
 
 <dialog id="dlg"><div class="sheet">
   <div class="grab"></div>
-  <h3>이미지가 준비됐어요</h3>
+  <h3>우리 집에 놓아 봤어요</h3>
   <img id="outImg" alt="쿠션을 배치한 거실 이미지">
-  <p class="hint">이미지를 <b>길게 눌러</b> 사진첩에 저장하세요.</p>
-  <ul id="cart"></ul>
+  <div class="shr">
+    <button class="kk" id="shKakao" hidden><span class="sc"><svg class="i"><use href="#i-talk"/></svg></span>카카오톡</button>
+    <button class="main" id="shSys"><span class="sc"><svg class="i"><use href="#i-share"/></svg></span><span>보내기<small>카톡·문자</small></span></button>
+    <a id="shSave" download="쿠션이야기-우리집.jpg"><span class="sc"><svg class="i"><use href="#i-save"/></svg></span>사진 저장</a>
+    <button id="shCopy" hidden><span class="sc"><svg class="i"><use href="#i-copy"/></svg></span>사진 복사</button>
+    <button id="shLink"><span class="sc"><svg class="i"><use href="#i-link"/></svg></span>링크 복사</button>
+  </div>
   <p id="msg"></p>
+  <div class="ch"><b>사진 속 쿠션</b><span id="cartSum"></span></div>
+  <ul id="cart"></ul>
+  <p class="cnote" id="cnote"></p>
   <div class="btns">
     <button class="pill gray" id="close">닫기</button>
-    <button class="pill" id="copy">이미지 복사</button>
   </div>
 </div></dialog>
 
@@ -324,6 +356,12 @@ dialog img{display:block;width:100%;max-height:52vh;object-fit:contain;border-ra
 {
 const $=s=>document.querySelector(s);
 const cv=$('#cv'),ctx=cv.getContext('2d'),stage=$('#stage');
+// 카카오톡 공유 설정 (README의 "카카오톡 공유 켜기" 참고)
+// KAKAO_KEY: 카카오 개발자 사이트(developers.kakao.com)에서 받은 JavaScript 키. 비워 두면 카카오톡 버튼이 숨고,
+// 휴대폰 공유 창(카톡·문자 등)으로 보내는 버튼만 보여요.
+const KAKAO_KEY='';
+// SITE: 이 페이지의 실제 주소. 공유 링크를 만들 때 써요 (파일로 열었을 때 대신 쓰는 주소).
+const SITE='https://shye0509-debug.github.io/cushionstory/';
 
 
 const imgs={};
@@ -658,10 +696,18 @@ $('#res').addEventListener('click',e=>{
 showRes();
 
 // 예시 거실: 실사 사진을 불러오고 쿠션 두 개를 미리 놓아 둬요
-const DEMO=[{i:1,x:.3,y:.565,ty:DEF_TY},{i:3,x:.71,y:.565,ty:-DEF_TY}].filter(d=>PROD[d.i]);
+// 쇼핑몰이나 공유 링크로 넘어올 때: index.html?id=상품번호(branduid) 또는 #p상품번호 로 열면 그 쿠션이 올라간 채 시작해요.
+// 여러 개: ?id=2673662,2684607   색상까지: ?id=2673662~3 (색상 순서, 0부터)
+const bid=p=>((p&&p.link||'').match(/branduid=(\d+)/)||[])[1]||'';
+const LINK=(()=>{const q=(new URLSearchParams(location.search).get('id'))||(location.hash.match(/^#p(\d+)$/)||[])[1]||'';
+ return q.split(',').slice(0,8).map(t=>{const m=t.trim().match(/^(\d+)(?:~(\d+))?$/);if(!m)return null;const i=PROD.findIndex(p=>bid(p)===m[1]);
+  return i<0?{miss:1}:{i,c:PROD[i].cols?Math.min(+m[2]||0,PROD[i].cols.length-1):0}}).filter(Boolean)})();
+const LINKED=LINK.filter(d=>!d.miss);
+const DEMO=LINKED.length?LINKED.map((d,k,a)=>({...d,x:a.length<2?.5:.28+.46*k/(a.length-1),y:.565,ty:(k%2?-1:1)*DEF_TY})):[{i:1,c:0,x:.3,y:.565,ty:DEF_TY},{i:3,c:0,x:.71,y:.565,ty:-DEF_TY}].filter(d=>PROD[d.i]);
+if(LINK.length)tip(LINKED.length?(LINKED.length>1?'보내 준 쿠션 '+LINKED.length+'개를 올렸어요':label(PROD[LINKED[0].i],LINKED[0].c)+' 올렸어요')+' · 내 거실 사진으로 바꿔 보세요':'이 상품은 아직 대보기 준비 중이에요. 아래에서 다른 쿠션을 골라 보세요');
 function demo(){
  if(bg!==sample||items.length||!DEMO.length)return;let n=0;const out=[];
- DEMO.forEach((d,k)=>loadProd(d.i,0,key=>{out[k]={id:nid++,f:key,n:label(PROD[d.i],0),x:d.x,y:d.y,w:startW(imgs[key])*1.15,rot:0,tp:DEF_TP,ty:d.ty};
+ DEMO.forEach((d,k)=>loadProd(d.i,d.c||0,key=>{out[k]={id:nid++,f:key,n:label(PROD[d.i],d.c||0),x:d.x,y:d.y,w:startW(imgs[key])*(LINKED.length>3?1:1.15),rot:0,tp:DEF_TP,ty:d.ty};
   if(++n===DEMO.length&&bg===sample&&!items.length){items=out;sel=null;hist=[JSON.stringify(items)];render();ui()}}));
 }
 // 예시 거실 여러 장 (힉스필드로 만든 사진). 첫 번째가 처음 보이는 거실이에요.
@@ -679,8 +725,34 @@ roomsUi();
 loadRoom(0,im=>{const was=bg===sample;sample=im;if(was){bg=im;layout();roomsUi();demo()}});
 
 let outC=null;
-function placed(){const seen=new Set(),out=[];items.forEach(it=>{const p=prodOf(it);if(p&&!seen.has(it.f)){seen.add(it.f);out.push({...p,n:label(p,colOf(it))})}});return out}
-function cart(){const ps=placed();$('#cart').innerHTML=ps.map((p,i)=>{return '<li><span>'+esc(p.n)+'<br>'+(p.price!=null?'<b>'+won(p.price)+'</b>':'<span class="tbd">가격 확인 중</span>')+'</span><a class="pill" data-ci="'+i+'" target="_blank" rel="noopener">구매하기</a></li>'}).join('');$('#cart').querySelectorAll('a').forEach(a=>buyLink(a,ps[a.dataset.ci]))}
+// 사진 속 상품 (같은 상품·같은 색상은 한 줄로, 개수 q)
+function placed(){const m=new Map();items.forEach(it=>{const p=prodOf(it);if(!p)return;const o=m.get(it.f);if(o){o.q++;return}
+ const c=colOf(it);m.set(it.f,{...p,n:label(p,c),base:p.n,cn:p.cols?p.cols[c].name:'',c,thumb:p.cols?p.cols[c].image:p.img,q:1})});return [...m.values()]}
+function cart(){const ps=placed();
+ $('#cart').innerHTML=ps.length?ps.map((p,i)=>'<li><i class="ci" style="background-image:url(&quot;'+esc(p.thumb)+'&quot;)"></i><span><span class="cn">'+esc(p.base)+'</span>'+
+  '<span class="cc">'+(p.cn?'색상 '+esc(p.cn)+' · ':'')+p.q+'개</span><span class="cp">'+(p.price!=null?'<b>'+won(p.price*p.q)+'</b>':'<span class="tbd">가격 확인 중</span>')+'</span></span><a class="pill" data-ci="'+i+'" target="_blank" rel="noopener">구매하기</a></li>').join('')
+  :'<li><span class="cc">사진에 쇼핑몰 쿠션이 없어요. 아래 목록에서 쿠션을 올려 보세요.</span></li>';
+ $('#cart').querySelectorAll('a').forEach(a=>buyLink(a,ps[a.dataset.ci]));
+ const n=ps.reduce((s,p)=>s+p.q,0),known=ps.filter(p=>p.price!=null),sum=known.reduce((s,p)=>s+p.price*p.q,0);
+ $('#cartSum').innerHTML=n?n+'개'+(known.length?' · 합계 <b>'+won(sum)+'</b>'+(known.length<ps.length?' + α':''):''):'';
+ $('#cnote').textContent=ps.length?'구매하기를 누르면 쇼핑몰 상품 페이지가 열려요. '+(ps.some(p=>p.cn)?'위에 적힌 색상을 골라 ':'')+'장바구니에 담아 주세요. 합계는 할인·배송비 전 금액이에요.':'';
+}
+// 공유 링크: 지금 사진에 올린 쇼핑몰 쿠션이 그대로 올라간 채 열려요
+function shareUrl(){const base=/^https?:$/.test(location.protocol)?location.origin+location.pathname:SITE;
+ const ids=placed().map(p=>bid(p)?bid(p)+(p.c?'~'+p.c:''):'').filter(Boolean).slice(0,8);return base+(ids.length?'?id='+ids.join(','):'')}
+function shareText(){const ps=placed();let t='쿠션이야기에서 우리 집 소파에 쿠션을 놓아 봤어요.';
+ if(ps.length)t+='\n\n[사진 속 쿠션]\n'+ps.map(p=>'· '+p.n+(p.q>1?' ×'+p.q:'')+(p.price!=null?' ('+won(p.price*p.q)+')':'')+(p.link?'\n  '+p.link:'')).join('\n');
+ return t+'\n\n나도 놓아 보기: '+shareUrl()}
+let outBlob=null;
+const outFile=()=>outBlob&&new File([outBlob],'쿠션이야기-우리집.jpg',{type:'image/jpeg'});
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}}
+const say=t=>$('#msg').textContent=t;
+// 카카오 SDK는 키가 있을 때만 불러와요
+let kakaoP=null;
+function kakao(){if(!KAKAO_KEY)return Promise.reject();if(kakaoP)return kakaoP;
+ kakaoP=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://t1.kakaocdn.net/kakao_js_sdk/2.8.5/kakao.min.js';sc.crossOrigin='anonymous';
+  sc.onload=()=>{try{if(!Kakao.isInitialized())Kakao.init(KAKAO_KEY);ok(Kakao)}catch(e){no(e)}};sc.onerror=no;document.head.appendChild(sc)});
+ kakaoP.catch(()=>kakaoP=null);return kakaoP}
 function exportImg(){
  const ow=Math.min(bw(),1600),oh=Math.round(ow*bh()/bw()),c=document.createElement('canvas');c.width=ow;c.height=oh;
  const g=c.getContext('2d');g.drawImage(bg,0,0,ow,oh);items.forEach(it=>drawItem(g,it,ow,oh));
@@ -688,16 +760,35 @@ function exportImg(){
  const fs=Math.max(15,Math.round(ow*.022)),lh=Math.round(fs*1.5),pad=Math.round(fs*.9),sh=pad*2+lh*(ps.length+1);
  const o=document.createElement('canvas');o.width=ow;o.height=oh+sh;const q=o.getContext('2d');
  q.drawImage(c,0,0);q.fillStyle='#ffffff';q.fillRect(0,oh,ow,sh);q.fillStyle='#e8e8ed';q.fillRect(0,oh,ow,1);
- q.textBaseline='top';const FF=getComputedStyle(document.body).fontFamily;q.fillStyle='#1d1d1f';q.font='700 '+fs+'px '+FF;q.fillText('쿠션이야기 · 사진 속 상품',pad,oh+pad);
+ q.textBaseline='top';const FF=getComputedStyle(document.body).fontFamily;q.fillStyle='#1d1d1f';q.font='700 '+fs+'px '+FF;q.fillText('쿠션이야기 · 사진 속 상품',pad,oh+pad);q.textAlign='right';q.fillStyle='#86868b';q.font='400 '+fs+'px '+FF;q.fillText('cushionstory.com',ow-pad,oh+pad);q.textAlign='left';
  q.font='400 '+fs+'px '+FF;
- ps.forEach((p,i)=>{const y=oh+pad+lh*(i+1);q.fillStyle='#1d1d1f';q.textAlign='left';q.fillText(p.n,pad,y,ow*.72);if(p.price!=null){q.textAlign='right';q.fillText(won(p.price),ow-pad,y)}q.textAlign='left'});
+ ps.forEach((p,i)=>{const y=oh+pad+lh*(i+1);q.fillStyle='#1d1d1f';q.textAlign='left';q.fillText(p.n+(p.q>1?' ×'+p.q:''),pad,y,ow*.72);if(p.price!=null){q.textAlign='right';q.fillText(won(p.price*p.q),ow-pad,y)}q.textAlign='left'});
  return o;
 }
-$('#save').addEventListener('click',()=>{outC=exportImg();$('#outImg').src=outC.toDataURL('image/jpeg',.9);$('#msg').textContent='';cart();$('#dlg').showModal()});
-$('#copy').addEventListener('click',async()=>{
- try{const blob=await new Promise(r=>outC.toBlob(r,'image/png'));await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);$('#msg').textContent='복사했어요. 카톡이나 인스타 DM에 붙여 넣으면 돼요.'}
- catch(err){$('#msg').textContent='여기서는 복사가 안 돼요. 이미지를 길게 눌러 저장해 주세요.'}
-});
+$('#save').addEventListener('click',()=>{outC=exportImg();const u=outC.toDataURL('image/jpeg',.9);$('#outImg').src=u;$('#shSave').href=u;outBlob=null;outC.toBlob(b=>outBlob=b,'image/jpeg',.9);
+ say('');cart();$('#shKakao').hidden=!KAKAO_KEY;$('#shCopy').hidden=!(window.ClipboardItem&&matchMedia('(pointer:fine)').matches);if(KAKAO_KEY)kakao().catch(()=>{});$('#dlg').showModal()});
+// 보내기: 휴대폰 공유 창(카톡·문자·인스타 등)에 사진과 구매 링크를 함께 넘겨요
+$('#shSys').addEventListener('click',async()=>{
+ const f=outFile(),text=shareText();
+ try{
+  if(f&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'쿠션이야기 · 우리 집에 놓아 봤어요',text});say('보냈어요');return}
+  if(navigator.share){await navigator.share({title:'쿠션이야기 · 우리 집에 놓아 봤어요',text});say('사진은 "사진 저장"으로 따로 저장해 보내 주세요');return}
+ }catch(e){if(e&&e.name==='AbortError')return}
+ say(await copyText(text)?'사진 속 쿠션과 링크를 복사했어요. 카톡 대화창에 붙여 넣으세요.':'이 브라우저에서는 보내기가 안 돼요. 사진을 저장해 보내 주세요.')});
+$('#shSave').addEventListener('click',()=>{if(/iPhone|iPad|iPod/.test(navigator.userAgent))say('사진이 열리면 공유 버튼 → "이미지 저장"을 눌러 주세요');else say('사진을 저장했어요')});
+$('#shLink').addEventListener('click',async()=>say(await copyText(shareText())?'링크를 복사했어요. 받은 사람이 누르면 같은 쿠션이 올라간 채 열려요.':'복사가 안 돼요: '+shareUrl()));
+$('#shCopy').addEventListener('click',async()=>{
+ try{const blob=await new Promise(r=>outC.toBlob(r,'image/png'));await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);say('사진을 복사했어요. 카톡 PC나 메신저 대화창에 붙여 넣으세요.')}
+ catch(err){say('여기서는 사진 복사가 안 돼요. "사진 저장"을 눌러 주세요.')}});
+// 카카오톡: 사진을 카카오 서버에 올린 뒤(100일 보관) 사진과 버튼이 있는 카톡 메시지를 보내요
+$('#shKakao').addEventListener('click',async()=>{
+ try{say('카카오톡을 여는 중…');const K=await kakao(),f=outFile();if(!f)throw 0;
+  const up=await K.Share.uploadImage({file:[f]}),img=up.infos.original.url,url=shareUrl(),ps=placed(),first=ps.find(p=>p.link);
+  K.Share.sendDefault({objectType:'feed',
+   content:{title:'우리 집 소파에 쿠션을 놓아 봤어요',description:ps.length?ps.map(p=>p.n).join(', '):'쿠션이야기',imageUrl:img,imageWidth:outC.width,imageHeight:outC.height,link:{mobileWebUrl:url,webUrl:url}},
+   buttons:[{title:'나도 놓아 보기',link:{mobileWebUrl:url,webUrl:url}}].concat(first?[{title:ps.length>1?'쿠션 구경하기':'구매하러 가기',link:{mobileWebUrl:first.link,webUrl:first.link}}]:[])});
+  say('')}
+ catch(e){say('카카오톡 보내기가 안 됐어요. 옆의 "보내기"를 눌러 주세요.')}});
 $('#close').addEventListener('click',()=>$('#dlg').close());
 
 addEventListener('keydown',e=>{
