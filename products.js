@@ -19,56 +19,252 @@ window.PRODUCTS = [
     "name": "고급 자가드 로이드 쿠션 커버 그린",
     "tags": "초록 자가드",
     "image": "images/cushion-02.webp",
-    "price": null,
-    "link": null
+    "price": 16900,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2673662"
   },
   {
     "name": "고급 자가드 로이드 쿠션 커버 와인",
     "tags": "버건디 레드 자가드",
     "image": "images/cushion-03.webp",
-    "price": null,
-    "link": null
+    "price": 16900,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2673662"
   },
   {
     "name": "도톰따듯 슬로우 체크 커버 브릭레드",
     "tags": "레드 빨강 체크",
     "image": "images/cushion-04.webp",
-    "price": null,
-    "link": null
+    "price": 14900,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2673472"
   },
   {
     "name": "따듯한 포포 쿠션 방석 커버 인디핑크",
     "tags": "핑크 분홍 뽀글이",
     "image": "images/cushion-05.webp",
-    "price": null,
-    "link": null
+    "price": 14900,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2673364"
   },
   {
     "name": "따듯한 포포 쿠션 방석 커버 화이트",
     "tags": "흰색 아이보리 뽀글이",
     "image": "images/cushion-06.webp",
-    "price": null,
-    "link": null
+    "price": 14900,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2673364"
   },
   {
     "name": "무스 부클레 쿠션 방석 커버 맷차콜",
     "tags": "부클 뽀글이 차콜 그레이 회색 블랙",
     "image": "images/cushion-07.webp",
-    "price": null,
-    "link": null
+    "price": 26900,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2681151"
   },
   {
     "name": "허니 와플 소파 쿠션 커버 A타입",
     "tags": "옐로우 노랑 체크",
     "image": "images/cushion-08.webp",
-    "price": null,
-    "link": null
+    "price": 16800,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2681084"
   },
   {
     "name": "허니 와플 소파 쿠션 커버 B타입",
     "tags": "블루 파랑 체크",
     "image": "images/cushion-09.webp",
-    "price": null,
-    "link": null
+    "price": 16800,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2681084"
+  },
+  {
+    "name": "코듀로이 버터 쿠션 방석 커버",
+    "tags": "",
+    "image": "images/cs-1419.webp",
+    "price": 15900,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=1419"
+  },
+  {
+    "name": "데일리 코듀로이 각방석 45x45",
+    "tags": "서울의아침 저녁하늘 레드벨벳 깨끗한날 석양이진다 나홀로집에 포도쥬스",
+    "image": "images/cs-2366.webp",
+    "price": 24900,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2366"
+  },
+  {
+    "name": "고급 자가드 아마레또 방석 커버",
+    "tags": "",
+    "image": "images/cs-2610.webp",
+    "price": 19900,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2610"
+  },
+  {
+    "name": "소이 자수 누비 쿠션커버",
+    "tags": "",
+    "image": "images/cs-2668236.webp",
+    "price": 19900,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2668236"
+  },
+  {
+    "name": "가이악 자수 쿠션 커버 45x45",
+    "tags": "",
+    "image": "images/cs-2669615.webp",
+    "price": 19900,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2669615"
+  },
+  {
+    "name": "데일리 프리미엄 린넨 쿠션 방석 커버",
+    "tags": "아이보리 내추럴 카키브라운 브라운 그레이 네이비블루 라이트퍼플 퍼플네이비",
+    "image": "images/cs-2670011.webp",
+    "price": 18900,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2670011"
+  },
+  {
+    "name": "모먼트 코듀로이 쿠션 방석 커버",
+    "tags": "",
+    "image": "images/cs-2673684.webp",
+    "price": 16900,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2673684"
+  },
+  {
+    "name": "플레인 누빔 방석 커버",
+    "tags": "",
+    "image": "images/cs-2674125.webp",
+    "price": 15900,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2674125"
+  },
+  {
+    "name": "촘촘 뮤트 누비 바디필로우 3mm 110x35",
+    "tags": "",
+    "image": "images/cs-2674159.webp",
+    "price": 29800,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2674159"
+  },
+  {
+    "name": "플레인 누비 헤드쿠션 커버 7mm",
+    "tags": "",
+    "image": "images/cs-2674181.webp",
+    "price": 32500,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2674181"
+  },
+  {
+    "name": "오드 카치온 모달 와플 쿠션 방석 커버",
+    "tags": "",
+    "image": "images/cs-2674190.webp",
+    "price": 15900,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2674190"
+  },
+  {
+    "name": "홀리데이 코듀로이 쿠션 방석 커버",
+    "tags": "레드 그린",
+    "image": "images/cs-2677043.webp",
+    "price": 8900,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2677043"
+  },
+  {
+    "name": "솜포함 라운드 탄탄 프리미엄 등쿠션",
+    "tags": "아이보리 베이비핑크 베이비블루 레몬옐로우 베이비민트 연그린 로즈핑크 연핑크 핑크 퍼플 레드 와인 주황 오렌지 옐로우 머스타드 그린 진그린 풀그린 스카이 스카이블루 에메랄드 블루 네이비 브라운 그레이(빠른출고가능)",
+    "image": "images/cs-2678838.webp",
+    "price": 49900,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2678838"
+  },
+  {
+    "name": "올데이 니트 극세사 쿠션 방석 커버",
+    "tags": "",
+    "image": "images/cs-2679736.webp",
+    "price": 15900,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2679736"
+  },
+  {
+    "name": "폭신한 푸들 방석 커버",
+    "tags": "",
+    "image": "images/cs-2680088.webp",
+    "price": 14900,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2680088"
+  },
+  {
+    "name": "소프 라이닝 극세사 쿠션 방석 커버",
+    "tags": "",
+    "image": "images/cs-2681220.webp",
+    "price": 25900,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2681220"
+  },
+  {
+    "name": "더 탄탄 기도 명상 방석",
+    "tags": "",
+    "image": "images/cs-2682503.webp",
+    "price": 36900,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2682503"
+  },
+  {
+    "name": "솜포함 크리스마스 트리 부클레 쿠션",
+    "tags": "",
+    "image": "images/cs-2682654.webp",
+    "price": 29500,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2682654"
+  },
+  {
+    "name": "따듯한 스웨터 니트 쿠션 커버",
+    "tags": "",
+    "image": "images/cs-2682887.webp",
+    "price": 18800,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2682887"
+  },
+  {
+    "name": "오코텍스 플라워 라이프 패턴",
+    "tags": "",
+    "image": "images/cs-2683893.webp",
+    "price": 19600,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2683893"
+  },
+  {
+    "name": "비타민 가든 쿠션 방석 커버",
+    "tags": "",
+    "image": "images/cs-2683908.webp",
+    "price": 22900,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2683908"
+  },
+  {
+    "name": "빈티지 플라워 쿠션 방석 커버",
+    "tags": "",
+    "image": "images/cs-2683909.webp",
+    "price": 23900,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2683909"
+  },
+  {
+    "name": "NAPOLI TWO-TONE TEXTURED COVER",
+    "tags": "화이트 핑크 퍼플 스카이 블루 그레이 차콜",
+    "image": "images/cs-2684607.webp",
+    "price": 19900,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2684607"
+  },
+  {
+    "name": "솜포함 크리스마스 리본 쿠션",
+    "tags": "",
+    "image": "images/cs-2685493.webp",
+    "price": 17900,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2685493"
+  },
+  {
+    "name": "스위트 크리스마스 쿠션 커버",
+    "tags": "레드-스트라이프 레드-솔리드 그린-스트라이프 그린-솔리드",
+    "image": "images/cs-2685494.webp",
+    "price": 15900,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2685494"
+  },
+  {
+    "name": "폭신한 클로버 퍼 포인트 쿠션",
+    "tags": "화이트 베이지",
+    "image": "images/cs-2685498.webp",
+    "price": 16900,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2685498"
+  },
+  {
+    "name": "윈터 크리스마스 체크 커버",
+    "tags": "",
+    "image": "images/cs-3013.webp",
+    "price": 9900,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=3013"
+  },
+  {
+    "name": "고급 자가드 아마레또 쿠션 커버",
+    "tags": "",
+    "image": "images/cs-891.webp",
+    "price": 19900,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=891"
   }
 ];
