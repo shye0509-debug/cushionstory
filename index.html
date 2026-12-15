@@ -4,180 +4,183 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>우리 집에 대보기 · 쿠션이야기</title>
-<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<meta name="claude:search" content="쿠션이야기 고객용 쿠션 가상 배치 화면입니다. 거실 사진을 올리고 실제 상품 쿠션을 끌어다 놓은 뒤 크기, 각도, 기울기, 밝기를 맞추고 색상을 바꿔 볼 수 있습니다. 애플 스타일의 밝은 회색 배경, 둥근 카드, 상품 사진 격자, 화면 아래 떠 있는 반투명 버튼 막대가 있습니다. 인테리어 미리보기, 룸 시뮬레이터와 비슷합니다.">
+<meta name="claude:search" content="쿠션이야기 고객용 쿠션 가상 배치 화면입니다. 실사 예시 거실이나 내 거실 사진 위에 실제 상품 쿠션을 올려 크기, 각도, 기울기, 밝기를 맞추고 색상을 바꿔 본 뒤 이미지로 저장합니다. 흰 바탕에 큰 제목, 화면 가득한 거실 사진, 상품 사진 격자와 필터 칩, 화면 아래 떠 있는 검은 반투명 버튼 막대가 있습니다. 인테리어 미리보기, 룸 시뮬레이터와 비슷합니다.">
+<meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{
  color-scheme:light dark;
- --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard Variable",Pretendard,"Noto Sans KR",system-ui,sans-serif;
- --bg:light-dark(#f5f5f7,#000);
- --card:light-dark(#fff,#1c1c1e);
- --fill:light-dark(#f2f2f4,#2c2c2e);
- --fill2:light-dark(#e8e8ed,#3a3a3c);
+ --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard Variable",Pretendard,system-ui,sans-serif;
+ --bg:light-dark(#fff,#000);
+ --tile:light-dark(#f5f5f7,#161617);
+ --fill:light-dark(#f0f0f2,#2a2a2c);
+ --fill2:light-dark(#e3e3e8,#3a3a3c);
  --ink:light-dark(#1d1d1f,#f5f5f7);
- --soft:light-dark(#6e6e73,#98989d);
- --faint:light-dark(#86868b,#7c7c80);
- --line:light-dark(rgba(0,0,0,.08),rgba(255,255,255,.1));
+ --soft:light-dark(#6e6e73,#a1a1a6);
+ --faint:light-dark(#86868b,#86868b);
+ --line:light-dark(rgba(0,0,0,.09),rgba(255,255,255,.12));
  --blue:light-dark(#0071e3,#2997ff);
- --blue-press:light-dark(#0062c4,#47a6ff);
- --red:light-dark(#e3002b,#ff453a);
- --glass:light-dark(rgba(255,255,255,.72),rgba(30,30,32,.68));
- --shadow:0 1px 2px rgba(0,0,0,.04),0 8px 28px light-dark(rgba(0,0,0,.06),rgba(0,0,0,.4));
- --r:22px;
+ --blue2:light-dark(#0077ed,#47a6ff);
+ --red:light-dark(#e30000,#ff453a);
  --ease:cubic-bezier(.32,.72,0,1);
 }
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:60px}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:17px/1.47 var(--font);letter-spacing:-.022em;-webkit-font-smoothing:antialiased;overflow-x:clip;padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+body{background:var(--bg);color:var(--ink);font:17px/1.47 var(--font);letter-spacing:-.022em;-webkit-font-smoothing:antialiased;overflow-x:clip;padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
 button,input{font:inherit;letter-spacing:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 55%,transparent);outline-offset:2px}
 [hidden]{display:none!important}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wrap{max-width:1240px;margin-inline:auto;padding-inline:max(20px,env(safe-area-inset-left,0px)) max(20px,env(safe-area-inset-right,0px))}
 
-/* ---------- 머리말 ---------- */
-.wrap{max-width:1180px;margin-inline:auto;padding-inline:max(20px,env(safe-area-inset-left,0px)) max(20px,env(safe-area-inset-right,0px))}
-header{padding-top:max(28px,calc(env(safe-area-inset-top,0px) + 16px));padding-bottom:22px}
-.eyebrow{margin:0 0 6px;font-size:14px;font-weight:600;color:var(--faint);letter-spacing:-.01em}
-h1{margin:0;font-size:clamp(34px,7.4vw,56px);line-height:1.07;font-weight:700;letter-spacing:-.035em}
-.lead{margin:10px 0 0;font-size:clamp(16px,3.6vw,19px);line-height:1.42;color:var(--soft);max-width:34em}
-.lead b{color:var(--ink);font-weight:600}
+/* ---------- 위 막대 ---------- */
+.bar{position:sticky;top:0;z-index:6;background:light-dark(rgba(255,255,255,.8),rgba(0,0,0,.75));-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;height:48px}
+.logo{font-size:17px;font-weight:700;letter-spacing:-.03em}
+.bar a{font-size:14px;color:var(--ink);text-decoration:none;opacity:.8}
+.bar a:hover{opacity:1}
 
-/* ---------- 배치: 휴대폰은 한 줄, PC는 두 칸 ---------- */
-.layout{display:grid;gap:16px;align-items:start}
-.panel{display:grid;gap:16px}
-@media (min-width:960px){
- .layout{grid-template-columns:minmax(0,1fr) 380px;gap:24px}
- .stagecol{position:sticky;top:20px}
-}
+/* ---------- 첫 화면 ---------- */
+.hero{text-align:center;padding-block:44px 28px}
+h1{margin:0;font-size:clamp(38px,9vw,72px);line-height:1.06;font-weight:700;letter-spacing:-.045em}
+.hero p{margin:14px auto 0;max-width:30em;font-size:clamp(17px,2.6vw,22px);line-height:1.4;color:var(--soft);letter-spacing:-.02em}
+.cta{display:flex;flex-wrap:wrap;gap:12px 22px;justify-content:center;align-items:center;margin-top:24px}
+.tlink{display:inline-flex;align-items:center;gap:2px;border:0;background:none;padding:8px 0;color:var(--blue);font-size:17px}
+.tlink:hover{text-decoration:underline}
+.tlink svg.i{width:16px;height:16px;stroke-width:2.2}
 
-/* ---------- 사진 화면 ---------- */
-#stage{position:relative;display:flex;justify-content:center;align-items:center;background:var(--card);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);isolation:isolate}
-#cv{display:block;touch-action:none}
-#tip{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);max-width:calc(100% - 28px);padding:8px 16px;border-radius:999px;background:rgba(28,28,30,.62);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);color:#fff;font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;transition:opacity .3s}
-.privacy{display:flex;gap:6px;align-items:center;justify-content:center;margin:12px 0 0;font-size:13px;color:var(--faint)}
-.privacy svg.i{width:15px;height:15px}
-
-/* ---------- 카드 ---------- */
-.card{background:var(--card);border-radius:var(--r);padding:20px;box-shadow:var(--shadow)}
-.card-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 14px}
-h2{margin:0;font-size:21px;line-height:1.2;font-weight:700;letter-spacing:-.025em}
-.card-h small{font-size:14px;color:var(--faint);text-align:end}
-
-/* 선택한 쿠션 */
-.empty{display:flex;gap:14px;align-items:center;margin:0;color:var(--soft);font-size:15px;line-height:1.4}
-.empty .ic{width:44px;height:44px;border-radius:12px;background:var(--fill);display:grid;place-items:center;color:var(--faint);flex:none}
-#selName{font-size:15px;color:var(--soft);margin:-8px 0 12px}
-#buy{display:flex;align-items:center;gap:14px;margin:0 0 16px}
-#buy .bi{width:60px;height:60px;border-radius:14px;background:var(--fill) center/80% no-repeat;flex:none}
-#buy .bt{flex:1;display:grid;gap:1px}
-#buyName{font-size:15px;line-height:1.35;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#buyPrice{font-size:15px;font-weight:500;color:var(--soft)}
-.tbd{color:var(--faint);font-weight:400;font-size:13px}
-
-.pill{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 18px;border-radius:999px;border:0;background:var(--blue);color:#fff;font-size:15px;font-weight:600;text-decoration:none;white-space:nowrap;transition:background .2s,transform .2s var(--ease)}
-.pill:hover{background:var(--blue-press)}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 22px;border-radius:999px;border:0;background:var(--blue);color:#fff;font-size:17px;font-weight:500;text-decoration:none;white-space:nowrap;transition:background .2s,transform .25s var(--ease)}
+.pill:hover{background:var(--blue2)}
 .pill:active{transform:scale(.96)}
 .pill.gray{background:var(--fill);color:var(--ink)}
 .pill.gray:hover{background:var(--fill2)}
 a.pill[aria-disabled=true]{background:var(--fill);color:var(--faint);pointer-events:none}
 
-#cols{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -20px 12px;padding:6px 20px 6px}
+/* ---------- 작업 영역 ---------- */
+.work{display:grid;gap:28px;align-items:start}
+@media (min-width:1000px){.work{grid-template-columns:minmax(0,1fr) 400px;gap:32px}.stagecol{position:sticky;top:64px}}
+@media (max-width:999px){.work{padding-inline:0}.panel{padding-inline:max(20px,env(safe-area-inset-left,0px)) max(20px,env(safe-area-inset-right,0px))}}
+
+#stage{position:relative;display:flex;justify-content:center;align-items:center;background:var(--tile);overflow:hidden;isolation:isolate}
+@media (min-width:1000px){#stage{border-radius:28px}}
+#cv{display:block;touch-action:none}
+.glass{background:rgba(255,255,255,.72);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);color:#1d1d1f}
+.tag{position:absolute;left:14px;top:14px;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600;pointer-events:none}
+#tip{position:absolute;left:50%;top:14px;transform:translateX(-50%);max-width:calc(100% - 32px);padding:9px 18px;border-radius:999px;background:rgba(0,0,0,.55);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);color:#fff;font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.privacy{display:flex;gap:6px;align-items:center;justify-content:center;margin:14px 0 0;font-size:13px;color:var(--faint)}
+.privacy svg.i{width:14px;height:14px}
+
+.panel{display:grid;gap:36px}
+h2{margin:0;font-size:28px;line-height:1.14;font-weight:700;letter-spacing:-.035em}
+.sh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:16px}
+.sh small{font-size:14px;color:var(--faint)}
+
+/* 선택한 쿠션 */
+#selbox{display:grid}
+.empty{display:flex;gap:14px;align-items:center;margin:0;padding:18px;border-radius:20px;background:var(--tile);color:var(--soft);font-size:15px;line-height:1.4}
+.empty svg.i{width:26px;height:26px;color:var(--blue)}
+#selName{margin:0 0 12px;font-size:15px;color:var(--soft)}
+#buy{display:flex;align-items:center;gap:14px;padding:12px;border-radius:20px;background:var(--tile);margin-bottom:18px}
+#buy .bi{width:64px;height:64px;border-radius:14px;background:var(--bg) center/82% no-repeat;flex:none}
+#buy .bt{flex:1;display:grid;gap:2px}
+#buyName{font-size:15px;line-height:1.3;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#buyPrice{font-size:15px;color:var(--soft)}
+#buyBtn{min-height:36px;padding:0 16px;font-size:15px}
+.tbd{color:var(--faint);font-weight:400;font-size:13px}
+
+#cols{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;margin:0 -20px 14px;padding:6px 20px}
 #cols::-webkit-scrollbar{display:none}
 #cols>span{display:none}
-#cols button{flex:none;display:grid;justify-items:center;gap:6px;width:64px;padding:0;border:0;background:none;font-size:12px;font-weight:500;color:var(--soft);line-height:1.2;text-align:center}
-#cols button i{width:56px;height:56px;border-radius:50%;background:var(--fill) center/78% no-repeat;box-shadow:0 0 0 1px var(--line) inset;transition:box-shadow .2s}
+#cols button{flex:none;display:grid;justify-items:center;gap:6px;width:62px;padding:0;border:0;background:none;font-size:12px;color:var(--soft);line-height:1.2}
+#cols button i{width:54px;height:54px;border-radius:50%;background:var(--tile) center/80% no-repeat;transition:box-shadow .2s}
 #cols button[aria-pressed=true]{color:var(--ink);font-weight:600}
-#cols button[aria-pressed=true] i{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--blue)}
+#cols button[aria-pressed=true] i{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--blue)}
 
-/* 조절: 사진 앱처럼 항목을 고르고 막대 하나로 */
-.seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:2px;border-radius:10px;background:var(--fill);margin-bottom:6px}
-.seg button{min-height:34px;border:0;border-radius:8px;background:none;font-size:14px;font-weight:500;color:var(--soft);transition:background .2s,color .2s}
-.seg button[aria-selected=true]{background:light-dark(#fff,#636366);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
-.adj{display:grid;grid-template-columns:minmax(0,1fr) 3.4em;align-items:center;gap:12px;min-height:52px}
-.adj output{text-align:end;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink)}
+.seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:3px;border-radius:12px;background:var(--fill)}
+.seg button{min-height:34px;border:0;border-radius:9px;background:none;font-size:14px;font-weight:500;color:var(--soft);transition:background .2s,color .2s}
+.seg button[aria-selected=true]{background:light-dark(#fff,#636366);color:var(--ink);font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.adj{display:grid;grid-template-columns:minmax(0,1fr) 3.4em;align-items:center;gap:14px;min-height:56px}
+.adj output{text-align:end;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
 input[type=range]{--p:50%;-webkit-appearance:none;appearance:none;width:100%;height:32px;margin:0;background:none;cursor:pointer}
 input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(var(--blue),var(--blue)) 0/var(--p) 100% no-repeat,var(--fill2)}
 input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(var(--blue),var(--blue)) 0/var(--p) 100% no-repeat,var(--fill2)}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-12px;border-radius:50%;background:#fff;border:0;box-shadow:0 0.5px 4px rgba(0,0,0,.12),0 6px 13px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
-input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#fff;border:0;box-shadow:0 0.5px 4px rgba(0,0,0,.12),0 6px 13px rgba(0,0,0,.12)}
-
-.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
-.act{display:grid;justify-items:center;gap:4px;padding:12px 4px 10px;border:0;border-radius:14px;background:var(--fill);font-size:13px;font-weight:500;transition:background .2s,transform .2s var(--ease)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-12px;border-radius:50%;background:#fff;box-shadow:0 .5px 4px rgba(0,0,0,.12),0 6px 13px rgba(0,0,0,.12)}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radius:50%;background:#fff;box-shadow:0 .5px 4px rgba(0,0,0,.12),0 6px 13px rgba(0,0,0,.12)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.act{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border:0;border-radius:999px;background:var(--fill);font-size:14px;font-weight:500;transition:background .2s,transform .2s var(--ease)}
 .act:hover{background:var(--fill2)}
 .act:active{transform:scale(.96)}
-.act svg.i{width:22px;height:22px;color:var(--blue)}
-.act.danger svg.i,.act.danger{color:var(--red)}
-
-.switch{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:15px;cursor:pointer}
-.switch span small{display:block;font-size:13px;color:var(--faint)}
+.act svg.i{width:18px;height:18px}
+.act.danger{color:var(--red)}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:18px;font-size:15px;cursor:pointer}
+.switch small{display:block;font-size:13px;color:var(--faint)}
 .switch input{-webkit-appearance:none;appearance:none;flex:none;position:relative;width:51px;height:31px;margin:0;border-radius:999px;background:var(--fill2);transition:background .25s;cursor:pointer}
-.switch input::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 3px 1px rgba(0,0,0,.06);transition:transform .25s var(--ease)}
+.switch input::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15);transition:transform .25s var(--ease)}
 .switch input:checked{background:#34c759}
 .switch input:checked::after{transform:translateX(20px)}
 
 /* 상품 */
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -20px 14px;padding:0 20px}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:36px;padding:0 16px;border:0;border-radius:999px;background:var(--fill);font-size:14px;font-weight:500;transition:background .2s,color .2s}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .search{position:relative}
-.search svg.i{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--faint);pointer-events:none}
-#q{width:100%;height:40px;padding:0 12px 0 38px;border:0;border-radius:12px;background:var(--fill);font-size:16px;outline:none;-webkit-appearance:none;appearance:none}
+.search svg.i{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:var(--faint);pointer-events:none}
+#q{width:100%;height:42px;padding:0 14px 0 38px;border:0;border-radius:12px;background:var(--fill);font-size:16px;outline:none;-webkit-appearance:none;appearance:none}
 #q::placeholder{color:var(--faint)}
 #q:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 35%,transparent)}
 #q::-webkit-search-cancel-button{-webkit-appearance:none}
-#res{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 10px}
-@media (min-width:600px) and (max-width:959px){#res{grid-template-columns:repeat(4,minmax(0,1fr))}}
-#res button{width:100%;display:grid;gap:8px;padding:0;border:0;background:none;text-align:start;align-content:start}
-#res .th{position:relative;aspect-ratio:1;border-radius:16px;background:var(--fill);overflow:hidden;transition:transform .35s var(--ease)}
-#res .th img{position:absolute;inset:9%;width:82%;height:82%;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(0,0,0,.12))}
-#res .th .add{position:absolute;right:6px;bottom:6px;width:26px;height:26px;border-radius:50%;background:var(--glass);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);display:grid;place-items:center;color:var(--blue);box-shadow:0 1px 3px rgba(0,0,0,.1)}
-#res .th .add svg.i{width:15px;height:15px;stroke-width:2.4}
-#res button:hover .th{transform:scale(1.03)}
-#res button:active .th{transform:scale(.96)}
-#res .nm{font-size:13px;line-height:1.35;font-weight:500;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#res .cn{display:block;margin-top:2px;font-size:12px;color:var(--blue);font-weight:500}
-#res .pr{display:block;margin-top:2px;font-size:13px;font-weight:600}
-#res .pr .tbd{font-size:12px}
-#res .none{grid-column:1/-1;color:var(--soft);font-size:15px;padding:12px 0;text-align:center}
-#more{display:flex;margin:20px auto 0}
+#res{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px}
+@media (min-width:640px) and (max-width:999px){#res{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#res button{width:100%;display:grid;gap:10px;padding:0;border:0;background:none;text-align:start;align-content:start}
+#res .th{position:relative;aspect-ratio:1;border-radius:20px;background:var(--tile);overflow:hidden}
+#res .th img{position:absolute;inset:12%;width:76%;height:76%;object-fit:contain;filter:drop-shadow(0 10px 12px rgba(0,0,0,.14));transition:transform .5s var(--ease)}
+#res button:hover .th img{transform:scale(1.06)}
+#res button:active .th{transform:scale(.97)}
+#res .add{position:absolute;right:10px;bottom:10px;width:30px;height:30px;border-radius:50%;background:var(--bg);display:grid;place-items:center;color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+#res .add svg.i{width:16px;height:16px;stroke-width:2.2}
+#res .nm{font-size:14px;line-height:1.35;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#res .cn{display:block;margin-top:3px;font-size:12px;color:var(--soft)}
+#res .pr{display:block;margin-top:3px;font-size:14px;color:var(--soft)}
+#res .none{grid-column:1/-1;color:var(--soft);font-size:15px;padding:24px 0;text-align:center}
+#more{display:flex;margin:28px auto 0}
 
-/* 목록 셀 */
-.cell{display:flex;align-items:center;gap:14px;width:100%;padding:0;border:0;background:none;text-align:start}
-.cell .ic{width:44px;height:44px;border-radius:12px;background:var(--fill);display:grid;place-items:center;color:var(--blue);flex:none}
-.cell .tx{flex:1;display:grid;font-size:16px;font-weight:600}
-.cell .tx small{font-size:13px;font-weight:400;color:var(--faint)}
-.cell .chev{color:var(--faint);width:16px;height:16px}
-
-.foot{padding:4px 4px 0;font-size:13px;color:var(--faint);line-height:1.5}
+.own{display:flex;align-items:center;gap:16px;width:100%;padding:18px;border:0;border-radius:20px;background:var(--tile);text-align:start;transition:background .2s}
+.own:hover{background:var(--fill)}
+.own .ic{width:44px;height:44px;border-radius:50%;background:var(--bg);display:grid;place-items:center;color:var(--blue);flex:none}
+.own .tx{flex:1;display:grid;font-size:16px;font-weight:600}
+.own small{font-size:13px;font-weight:400;color:var(--faint)}
+.own .chev{color:var(--faint);width:16px;height:16px}
+.foot{font-size:12px;color:var(--faint);line-height:1.5;border-top:1px solid var(--line);padding-top:16px}
 .foot p{margin:0 0 4px}
-.link{background:none;border:0;padding:6px 0;color:var(--blue);font-size:13px}
-.link:hover{text-decoration:underline}
+.link{background:none;border:0;padding:6px 0;color:var(--blue);font-size:12px}
 
 /* ---------- 아래 떠 있는 막대 ---------- */
-nav{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:5;width:min(calc(100% - 28px),460px);padding:8px;border-radius:999px;background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);box-shadow:0 0 0 .5px var(--line),0 10px 40px rgba(0,0,0,.14)}
-nav>div{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center}
-.icb{display:grid;justify-items:center;gap:1px;min-width:64px;height:52px;align-content:center;padding:0 10px;border:0;border-radius:999px;background:none;font-size:11px;font-weight:500;color:var(--ink);transition:background .2s,opacity .2s}
-.icb svg.i{width:22px;height:22px}
-.icb:hover{background:var(--fill)}
+nav{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:7;width:min(calc(100% - 32px),420px);padding:6px;border-radius:999px;background:rgba(29,29,31,.82);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);box-shadow:0 12px 40px rgba(0,0,0,.25);color:#fff}
+nav>div{display:grid;grid-template-columns:52px 1fr 52px;gap:6px;align-items:center}
+.icb{display:grid;place-items:center;width:52px;height:52px;border:0;border-radius:50%;background:none;color:#fff;transition:background .2s,opacity .2s}
+.icb:hover{background:rgba(255,255,255,.12)}
 .icb:disabled{opacity:.3;cursor:default;background:none}
-nav .pill{min-height:52px;font-size:16px}
-nav .pill svg.i{width:20px;height:20px}
-@media (min-width:960px){nav{left:calc(max(20px,(100vw - 1140px)/2) + (min(100vw,1180px) - 444px)/2)}}
+.icb svg.i{width:22px;height:22px}
+nav .pill{min-height:52px;font-size:16px;font-weight:600}
+@media (min-width:1000px){.chips,#cols{margin-inline:0;padding-inline:0}nav{left:calc(max(20px,(100vw - 1200px)/2) + (min(100vw,1240px) - 472px)/2)}}
 
 /* ---------- 저장 시트 ---------- */
-dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:92dvh;border-radius:28px 28px 0 0;background:var(--card);color:var(--ink);box-shadow:0 -10px 40px rgba(0,0,0,.2);overflow:auto}
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:92dvh;border-radius:28px 28px 0 0;background:var(--bg);color:var(--ink);overflow:auto}
 dialog[open]{animation:up .45s var(--ease)}
-dialog::backdrop{background:rgba(0,0,0,.4);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+dialog::backdrop{background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 @keyframes up{from{transform:translateY(100%)}}
-@media (min-width:640px){dialog{margin:auto;border-radius:28px;width:min(560px,92vw)}dialog[open]{animation:pop .35s var(--ease)}@keyframes pop{from{transform:scale(.94);opacity:0}}}
+@media (min-width:640px){dialog{margin:auto;border-radius:28px;width:min(560px,92vw)}dialog[open]{animation:pop .35s var(--ease)}@keyframes pop{from{transform:scale(.95);opacity:0}}}
 .sheet{padding:10px 20px calc(20px + env(safe-area-inset-bottom,0px))}
-.grab{width:36px;height:5px;border-radius:3px;background:var(--fill2);margin:0 auto 14px}
-@media (min-width:640px){.grab{display:none}.sheet{padding-top:22px}}
-.sheet h3{margin:0 0 14px;font-size:21px;font-weight:700;letter-spacing:-.025em;text-align:center}
-dialog img{display:block;width:100%;max-height:52vh;object-fit:contain;border-radius:16px;background:var(--fill);-webkit-touch-callout:default}
+.grab{width:36px;height:5px;border-radius:3px;background:var(--fill2);margin:0 auto 16px}
+@media (min-width:640px){.grab{display:none}.sheet{padding-top:24px}}
+.sheet h3{margin:0 0 16px;font-size:24px;font-weight:700;letter-spacing:-.03em;text-align:center}
+dialog img{display:block;width:100%;max-height:52vh;object-fit:contain;border-radius:16px;background:var(--tile);-webkit-touch-callout:default}
 .hint{margin:10px 0 0;font-size:14px;color:var(--soft);text-align:center}
 #cart{list-style:none;margin:16px 0 0;padding:0}
 #cart:empty{display:none}
@@ -186,8 +189,8 @@ dialog img{display:block;width:100%;max-height:52vh;object-fit:contain;border-ra
 #cart b{font-weight:600}
 #cart a.pill{min-height:32px;padding:0 14px;font-size:14px}
 #msg{margin:10px 0 0;min-height:1.4em;font-size:14px;color:var(--blue);text-align:center}
-.sheet .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
-.sheet .btns .pill{min-height:50px;font-size:16px;border-radius:14px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.btns .pill{min-height:50px;border-radius:14px}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -197,34 +200,40 @@ dialog img{display:block;width:100%;max-height:52vh;object-fit:contain;border-ra
  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
  <symbol id="i-cam" viewBox="0 0 24 24"><path d="M14.5 4h-5L7.5 6.5H4.5A2 2 0 0 0 2.5 8.5v9a2 2 0 0 0 2 2h15a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></symbol>
  <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 19.5h14"/></symbol>
- <symbol id="i-dup" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/><path d="M14 11v6M11 14h6"/></symbol>
+ <symbol id="i-dup" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
  <symbol id="i-front" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5" opacity=".45"/></symbol>
- <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 6.5h16"/><path d="M9.5 6.5V4.5h5v2"/><path d="M6.5 6.5 7.5 20h9l1-13.5"/><path d="M10 10.5v6M14 10.5v6"/></symbol>
+ <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 6.5h16"/><path d="M9.5 6.5V4.5h5v2"/><path d="M6.5 6.5 7.5 20h9l1-13.5"/></symbol>
  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
  <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11.5v-2a1.5 1.5 0 0 1 3 0V12"/><path d="M14 11a1.5 1.5 0 0 1 3 0v1.5"/><path d="M17 12a1.5 1.5 0 0 1 3 0v3a6 6 0 0 1-6 6h-1.5a6 6 0 0 1-4.6-2.2L5 15.5a1.5 1.5 0 0 1 2.3-1.9L8 14.5"/></symbol>
  <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-8 9"/></symbol>
  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+ <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
 </svg>
 
-<header class="wrap">
-  <p class="eyebrow">쿠션이야기</p>
-  <h1>우리 집에 대보기</h1>
-  <p class="lead">거실 사진 위에 쿠션을 놓아 보세요. <b>사려는 쿠션이 우리 집에 어울리는지</b> 바로 보여요.</p>
+<div class="bar"><div class="wrap"><span class="logo">쿠션이야기</span><a href="https://www.cushionstory.com/" target="_blank" rel="noopener">쇼핑몰 가기</a></div></div>
+
+<header class="wrap hero">
+  <h1>우리 집 소파에,<br>먼저 놓아 보세요.</h1>
+  <p>거실 사진 한 장이면 충분해요. 쿠션을 올려 보고, 어울리면 그때 고르세요.</p>
+  <div class="cta">
+    <button class="pill" id="heroRoom">거실 사진 올리기</button>
+    <button class="tlink" id="heroTry">예시 거실로 해보기<svg class="i"><use href="#i-down"/></svg></button>
+  </div>
 </header>
 
-<main class="wrap layout">
+<main class="wrap work">
   <div class="stagecol">
-    <div id="stage"><canvas id="cv" role="img" aria-label="거실 사진 위에 쿠션을 배치하는 화면"></canvas><span id="tip">아래에서 쿠션을 골라 보세요</span></div>
+    <div id="stage"><canvas id="cv" role="img" aria-label="거실 사진 위에 쿠션을 배치하는 화면"></canvas><span id="sampleTag" hidden></span><span id="tip">예시 거실이에요 · 쿠션을 눌러 옮겨 보세요</span></div>
     <p class="privacy"><svg class="i"><use href="#i-lock"/></svg>사진은 휴대폰 밖으로 나가지 않아요</p>
   </div>
 
   <div class="panel">
-    <section class="card" id="selbox" aria-live="polite">
-      <div class="card-h"><h2>선택한 쿠션</h2></div>
+    <section id="selbox" aria-live="polite">
+      <div class="sh"><h2>선택한 쿠션</h2></div>
       <p id="selName"></p>
-      <p class="empty" id="selOff"><span class="ic"><svg class="i"><use href="#i-hand"/></svg></span>사진 속 쿠션을 누르면 여기서 크기와 각도를 맞출 수 있어요.</p>
+      <p class="empty" id="selOff"><svg class="i"><use href="#i-hand"/></svg>사진 속 쿠션을 누르면 여기서 크기와 각도를 맞출 수 있어요.</p>
       <div id="buy" hidden><i class="bi" id="buyImg"></i><span class="bt"><span id="buyName"></span><span id="buyPrice"></span></span><a class="pill" id="buyBtn" target="_blank" rel="noopener">구매하기</a></div>
       <div id="selOn">
         <div id="cols" hidden></div>
@@ -246,32 +255,33 @@ dialog img{display:block;width:100%;max-height:52vh;object-fit:contain;border-ra
           <button class="act danger" id="del"><svg class="i"><use href="#i-trash"/></svg>삭제</button>
         </div>
       </div>
-      <label class="switch"><span>자연스럽게 보기<small>사진 빛에 맞춰 그림자·밝기·색감을 맞춰요</small></span><input type="checkbox" id="nat" checked></label>
+      <label class="switch"><span>자연스럽게 보기<small>사진 빛에 맞춰 그림자와 색감을 맞춰요</small></span><input type="checkbox" id="nat" checked></label>
     </section>
 
-    <section class="card" id="shop">
-      <div class="card-h"><h2><label for="q">쿠션 고르기</label></h2><small id="cnt"></small></div>
+    <section id="shop">
+      <div class="sh"><h2><label for="q">쿠션 고르기</label></h2><small id="cnt"></small></div>
+      <div class="chips" id="chips" aria-label="종류별로 보기"></div>
       <div class="search"><svg class="i"><use href="#i-search"/></svg><input type="search" id="q" placeholder="상품 이름, 색상으로 검색" autocomplete="off" enterkeyhint="search"></div>
       <ul id="res" aria-live="polite"></ul>
       <button class="pill gray" id="more" hidden>더 보기</button>
     </section>
 
-    <section class="card">
-      <button class="cell" id="prodBtn"><span class="ic"><svg class="i"><use href="#i-photo"/></svg></span><span class="tx">내 사진으로 추가<small>배경을 지운 상품 사진(PNG)을 올려요</small></span><svg class="i chev"><use href="#i-chev"/></svg></button>
+    <section>
+      <button class="own" id="prodBtn"><span class="ic"><svg class="i"><use href="#i-photo"/></svg></span><span class="tx">내 사진으로 추가<small>배경을 지운 상품 사진(PNG)을 올려요</small></span><svg class="i chev"><use href="#i-chev"/></svg></button>
       <input class="vh" type="file" id="prodIn" accept="image/png,image/webp,image/jpeg">
     </section>
 
     <div class="foot">
-      <p>처음 보이는 거실은 예시 그림이에요. 상품은 모두 쿠션이야기 실제 상품이에요.</p>
+      <p>예시 거실은 AI로 만든 사진이에요. 상품은 모두 쿠션이야기 실제 상품이에요.</p>
       <button class="link" id="reset">처음 상태로 돌리기</button>
     </div>
   </div>
 </main>
 
 <nav aria-label="주요 동작"><div>
-  <button class="icb" id="undo"><svg class="i"><use href="#i-undo"/></svg>되돌리기</button>
+  <button class="icb" id="undo" aria-label="되돌리기" title="되돌리기"><svg class="i"><use href="#i-undo"/></svg></button>
   <button class="pill" id="roomBtn"><svg class="i"><use href="#i-cam"/></svg>거실 사진 올리기</button>
-  <button class="icb" id="save"><svg class="i"><use href="#i-save"/></svg>저장</button>
+  <button class="icb" id="save" aria-label="이미지로 저장" title="저장"><svg class="i"><use href="#i-save"/></svg></button>
 </div></nav>
 <input class="vh" type="file" id="roomIn" accept="image/*">
 
@@ -326,7 +336,7 @@ function room(){
 }
 
 const START=()=>[];
-const sample=room();
+let sample=room(); // 실사 예시 사진이 오기 전까지 잠깐 보이는 그림
 let bg=sample,items=START(),sel=null,nid=5,W=0,H=0,dpr=1,mode=null,st=null,moved=false;
 let hist=[JSON.stringify(items)];
 const ptrs=new Map();
@@ -416,7 +426,8 @@ function drawItem(g,it,cw,ch){
  if(NAT){
   const sh=shadowOf(im);
   g.save();g.imageSmoothingQuality='high';
-  const sd=(c,sc,dy,a)=>{g.save();g.globalAlpha=a;g.translate(0,h*tb.y*dy);drawWarp(g,c,w*sc*1.5,h*sc*1.5,it.ty||0,it.tp||0,4);g.restore()};
+  // 그림자는 조각내지 않고 한 장으로 (조각 사이 이음선이 줄처럼 보이지 않게)
+  const sd=(c,sc,dy,a)=>{g.save();g.globalAlpha=a;g.translate(0,h*tb.y*dy);const sw=w*tb.x*sc*1.5,sh2=h*tb.y*sc*1.5;g.drawImage(c,-sw/2,-sh2/2,sw,sh2);g.restore()};
   sd(sh.soft,1.06,.06,.34);  // 넓게 퍼지는 그림자
   sd(sh.near,1.0,.025,.24);  // 바로 아래 붙는 그림자
   g.restore();
@@ -440,7 +451,7 @@ function render(){
 }
 
 function layout(){
- const ar=bh()/bw(),aw=stage.clientWidth,mh=Math.max(240,matchMedia('(min-width:960px)').matches?innerHeight-190:innerHeight*.6);
+ const ar=bh()/bw(),aw=stage.clientWidth,mh=Math.max(240,matchMedia('(min-width:1000px)').matches?innerHeight-150:innerHeight*.62);
  let w=aw,h=w*ar;if(h>mh){h=mh;w=h/ar}
  if(Math.abs(w-W)<.5&&Math.abs(h-H)<.5&&cv.width)return render();
  W=w;H=h;dpr=Math.min(devicePixelRatio||1,2.5);
@@ -534,10 +545,12 @@ $('#front').addEventListener('click',()=>{const s=get(sel);if(!s)return;items=it
 function del(){if(!get(sel))return;items=items.filter(i=>i.id!==sel);sel=null;render();commit()}
 $('#del').addEventListener('click',del);
 $('#undo').addEventListener('click',undo);
-$('#reset').addEventListener('click',()=>{bg=sample;items=START();sel=null;hist=[JSON.stringify(items)];tip('예시 거실로 돌아왔어요');layout();ui();scrollTo({top:0,behavior:'smooth'})});
+$('#reset').addEventListener('click',()=>{bg=sample;items=START();sel=null;hist=[JSON.stringify(items)];tip('예시 거실로 돌아왔어요');layout();ui();demo();scrollTo({top:0,behavior:'smooth'})});
 
 function load(file,cb){if(!file)return;const im=new Image();im.onload=()=>cb(im);im.onerror=()=>tip('이 사진은 열 수 없어요. 다른 사진을 골라 주세요');im.src=URL.createObjectURL(file)}
 $('#roomBtn').addEventListener('click',()=>$('#roomIn').click());
+$('#heroRoom').addEventListener('click',()=>$('#roomIn').click());
+$('#heroTry').addEventListener('click',()=>stage.scrollIntoView({behavior:'smooth',block:'center'}));
 $('#roomIn').addEventListener('change',e=>load(e.target.files[0],im=>{const u0=unit();bg=im;const r=unit()/u0;if(items.length&&Math.abs(r-1)>.001){items.forEach(it=>it.w=clamp(it.w*r,.03,.9));commit()}tip('쿠션을 소파 위로 끌어다 놓아 보세요');layout();scrollTo({top:0,behavior:'smooth'});e.target.value=''}));
 $('#prodBtn').addEventListener('click',()=>$('#prodIn').click());
 $('#prodIn').addEventListener('change',e=>load(e.target.files[0],im=>{const k='p'+nid;imgs[k]=im;add(k,'내 사진');e.target.value=''}));
@@ -547,8 +560,13 @@ const PROD=(window.PRODUCTS||[]).filter(p=>!p.hidden).map(p=>{const cols=p.color
 const norm=s=>s.toLowerCase().replace(/\s+/g,'');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const PAGE=12;let shown=PAGE;
+// 종류별로 보기 칩 (상품이 3개 이상인 것만)
+const CH=['전체',...['방석','체크','린넨','니트','원형','와플','자가드','코듀로이','자수','부클'].filter(k=>PROD.filter(p=>norm(p.n+p.t).includes(k)).length>=3)];
+$('#chips').innerHTML=CH.map(k=>'<button data-k="'+k+'" aria-pressed="false">'+k+'</button>').join('');
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#q').value=b.dataset.k==='전체'?'':b.dataset.k;shown=PAGE;showRes()});
 function showRes(){
  const q=norm($('#q').value),list=PROD.filter(p=>!q||norm(p.n+p.t).includes(q));
+ $('#chips').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==='전체'?!q:norm(b.dataset.k)===q));
  $('#cnt').textContent=list.length?(q?list.length+'개 찾음':'상품 '+list.length+'개'):'';
  $('#res').innerHTML=list.length?list.slice(0,shown).map(p=>{const i=PROD.indexOf(p);
   // 검색어가 색상 이름과 맞으면 그 색상으로 보여 주고 올려요
@@ -566,6 +584,15 @@ $('#res').addEventListener('click',e=>{
  loadProd(i,c,key=>{add(key,label(p,c));tip(label(p,c)+' 올렸어요'+(p.cols?' · 아래에서 색상을 바꿀 수 있어요':''))});
 });
 showRes();
+
+// 예시 거실: 실사 사진을 불러오고 쿠션 두 개를 미리 놓아 둬요
+const DEMO=[{i:1,x:.3,y:.565,ty:DEF_TY},{i:3,x:.71,y:.565,ty:-DEF_TY}].filter(d=>PROD[d.i]);
+function demo(){
+ if(bg!==sample||items.length||!DEMO.length)return;let n=0;const out=[];
+ DEMO.forEach((d,k)=>loadProd(d.i,0,key=>{out[k]={id:nid++,f:key,n:label(PROD[d.i],0),x:d.x,y:d.y,w:startW(imgs[key])*1.15,rot:0,tp:DEF_TP,ty:d.ty};
+  if(++n===DEMO.length&&bg===sample&&!items.length){items=out;sel=null;hist=[JSON.stringify(items)];render();ui()}}));
+}
+{const ph=new Image();ph.onload=()=>{const was=bg===sample;sample=ph;if(was){bg=ph;layout();demo()}};ph.src='images/room-sample.webp'}
 
 let outC=null;
 function placed(){const seen=new Set(),out=[];items.forEach(it=>{const p=prodOf(it);if(p&&!seen.has(it.f)){seen.add(it.f);out.push({...p,n:label(p,colOf(it))})}});return out}
