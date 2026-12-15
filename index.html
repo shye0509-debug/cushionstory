@@ -360,7 +360,7 @@ cv.addEventListener('pointerdown',e=>{
  if(s){const w=s.w*W,h=hOf(s,w),l=local(s,p);
   if(Math.hypot(l.x-(w/2+6),l.y-(h/2+6))<30){mode='hd';st={d:Math.hypot(p.x-s.x*W,p.y-s.y*H)||1,a:Math.atan2(p.y-s.y*H,p.x-s.x*W),w:s.w,rot:s.rot};return}}
  for(let i=items.length-1;i>=0;i--){const it=items[i],w=it.w*W,h=hOf(it,w),l=local(it,p);
-  if(Math.abs(l.x)<=w/2+8&&Math.abs(l.y)<=h/2+8){sel=it.id;mode='mv';st={dx:p.x-it.x*W,dy:p.y-it.y*H};render();ui();return}}
+  if(Math.abs(l.x)<=w/2+8&&Math.abs(l.y)<=h/2+8){sel=it.id;if(i<items.length-1)items=items.filter(x=>x!==it).concat(it); /* 누른 쿠션이 맨 앞으로 */mode='mv';st={dx:p.x-it.x*W,dy:p.y-it.y*H};render();ui();return}}
  sel=null;mode=null;render();ui();
 });
 cv.addEventListener('pointermove',e=>{
