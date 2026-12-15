@@ -418,6 +418,16 @@ $('#res').addEventListener('click',e=>{
 });
 showRes();
 
+// 쇼핑몰에서 넘어올 때: index.html?id=상품번호(branduid) 또는 #p상품번호 로 열면 그 쿠션이 올라간 채 시작해요
+(function(){
+ const id=((new URLSearchParams(location.search).get('id'))||(location.hash.match(/^#p(\d+)$/)||[])[1]||'').replace(/\D/g,'');
+ if(!id)return;
+ const re=new RegExp('branduid='+id+'(?!\\d)'),i=PROD.findIndex(p=>p.link&&re.test(p.link));
+ if(i<0){tip('이 상품은 아직 대보기 준비 중이에요. 아래에서 다른 쿠션을 골라 보세요');return}
+ const p=PROD[i];items=[];sel=null;
+ loadProd(i,0,key=>{add(key,label(p,0));hist=[JSON.stringify(items)];tip(label(p,0)+' 올렸어요 · 내 거실 사진으로 바꿔 보세요');scrollTo({top:0})});
+})();
+
 let outC=null;
 function placed(){const seen=new Set(),out=[];items.forEach(it=>{const p=prodOf(it);if(p&&!seen.has(it.f)){seen.add(it.f);out.push({...p,n:label(p,colOf(it))})}});return out}
 function cart(){const ps=placed();$('#cart').innerHTML=ps.map((p,i)=>{return '<li><span>'+esc(p.n)+'<br>'+(p.price!=null?'<b>'+won(p.price)+'</b>':'<span class="tbd">가격 확인 중</span>')+'</span><a class="btn" data-ci="'+i+'" target="_blank" rel="noopener">구매하기</a></li>'}).join('');$('#cart').querySelectorAll('a').forEach(a=>buyLink(a,ps[a.dataset.ci]))}
