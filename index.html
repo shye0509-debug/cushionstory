@@ -68,7 +68,7 @@ a.pill[aria-disabled=true]{background:var(--fill);color:var(--faint);pointer-eve
 
 #stage{position:relative;display:flex;justify-content:center;align-items:center;background:var(--tile);overflow:hidden;isolation:isolate}
 @media (min-width:1000px){#stage{border-radius:28px}}
-#cv{display:block;touch-action:none}
+#cv{display:block;touch-action:pan-x pan-y pinch-zoom}
 #fit{position:absolute;right:14px;top:62px;display:flex;align-items:center;gap:6px;padding:9px 15px;border:0;border-radius:999px;font:600 14px/1 inherit;font-family:inherit;cursor:pointer;box-shadow:0 2px 12px rgba(0,0,0,.18)}
 #fit[hidden]{display:none}
 #fit .i{width:17px;height:17px}
@@ -568,6 +568,17 @@ function pinchStart(){
  const s=get(sel);if(!s)return;const[a,b]=[...ptrs.values()];
  mode='pinch';moved=false;st={d:Math.hypot(b.x-a.x,b.y-a.y)||1,a:Math.atan2(b.y-a.y,b.x-a.x),mx:(a.x+b.x)/2,my:(a.y+b.y)/2,w:s.w,rot:s.rot,x:s.x,y:s.y};
 }
+// 휴대폰: 쿠션(또는 선택 표시의 ×·크기 버튼)을 잡았을 때만 화면 스크롤을 막아요.
+// 빈 곳을 쓸면 보통 페이지처럼 위아래로 스크롤돼요.
+function onItem(p){
+ const s=get(sel);
+ if(s){const w=s.w*W,h=hOf(s,w),l=local(s,p);if(Math.hypot(l.x-(w/2+8),l.y-(h/2+8))<30||Math.hypot(l.x+(w/2+8),l.y+(h/2+8))<26)return true}
+ return items.some(it=>{const w=it.w*W,h=hOf(it,w),l=local(it,p);return Math.abs(l.x)<=w/2+8&&Math.abs(l.y)<=h/2+8});
+}
+cv.addEventListener('touchstart',e=>{
+ if(mode||[...e.touches].some(t=>onItem(pt(t))))e.preventDefault();
+},{passive:false});
+cv.addEventListener('touchmove',e=>{if(mode)e.preventDefault()},{passive:false});
 cv.addEventListener('pointerdown',e=>{
  const p=pt(e);ptrs.set(e.pointerId,p);cv.setPointerCapture(e.pointerId);
  if(ptrs.size===2){if(mode==='mv'&&moved)commit();pinchStart();return}
