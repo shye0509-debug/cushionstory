@@ -160,6 +160,18 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 .foot p{margin:0 0 4px}
 .link{background:none;border:0;padding:6px 0;color:var(--blue);font-size:12px}
 
+/* 예시 거실 고르기 */
+.rooms{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:14px 20px 2px;scroll-snap-type:x proximity}
+.rooms::-webkit-scrollbar{display:none}
+@media (min-width:1000px){.rooms{padding-inline:0}}
+.rooms button{flex:none;display:grid;gap:6px;justify-items:center;padding:0;border:0;background:none;font-size:12px;font-weight:500;color:var(--soft);scroll-snap-align:start}
+.rooms .rt{width:84px;height:63px;border-radius:14px;background:var(--tile) center/cover no-repeat;transition:box-shadow .2s,transform .25s var(--ease)}
+.rooms button:active .rt{transform:scale(.95)}
+.rooms button[aria-pressed=true]{color:var(--ink);font-weight:600}
+.rooms button[aria-pressed=true] .rt{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--blue)}
+.rooms .my .rt{display:grid;place-items:center;color:var(--blue);background:var(--fill)}
+.rooms .my svg.i{width:24px;height:24px}
+
 /* ---------- 아래 떠 있는 막대 ---------- */
 nav{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:7;width:min(calc(100% - 32px),420px);padding:6px;border-radius:999px;background:rgba(29,29,31,.82);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);box-shadow:0 12px 40px rgba(0,0,0,.25);color:#fff}
 nav>div{display:grid;grid-template-columns:52px 1fr 52px;gap:6px;align-items:center}
@@ -226,6 +238,7 @@ dialog img{display:block;width:100%;max-height:52vh;object-fit:contain;border-ra
 <main class="wrap work">
   <div class="stagecol">
     <div id="stage"><canvas id="cv" role="img" aria-label="거실 사진 위에 쿠션을 배치하는 화면"></canvas><span id="sampleTag" hidden></span><span id="tip">예시 거실이에요 · 쿠션을 눌러 옮겨 보세요</span></div>
+    <div class="rooms" id="rooms" aria-label="예시 거실 고르기"></div>
     <p class="privacy"><svg class="i"><use href="#i-lock"/></svg>사진은 휴대폰 밖으로 나가지 않아요</p>
   </div>
 
@@ -447,6 +460,9 @@ function render(){
  ctx.shadowColor='rgba(0,0,0,.35)';ctx.shadowBlur=6;ctx.lineWidth=2;ctx.strokeStyle='rgba(255,255,255,.95)';ctx.beginPath();ctx.roundRect(-w/2-8,-h/2-8,w+16,h+16,14);ctx.stroke();
  ctx.shadowBlur=10;ctx.shadowOffsetY=2;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(w/2+8,h/2+8,14,0,7);ctx.fill();ctx.shadowColor='transparent';
  ctx.strokeStyle='#0071e3';ctx.lineWidth=2.2;ctx.lineCap='round';ctx.lineJoin='round';const hx=w/2+8,hy=h/2+8;ctx.beginPath();ctx.moveTo(hx-4.5,hy+4.5);ctx.lineTo(hx+4.5,hy-4.5);ctx.moveTo(hx+.5,hy-4.5);ctx.lineTo(hx+4.5,hy-4.5);ctx.lineTo(hx+4.5,hy-.5);ctx.moveTo(hx-4.5,hy+.5);ctx.lineTo(hx-4.5,hy+4.5);ctx.lineTo(hx-.5,hy+4.5);ctx.stroke();
+ // 왼쪽 위: 바로 지우는 × 버튼
+ const dx=-w/2-8,dy=-h/2-8;ctx.shadowColor='rgba(0,0,0,.35)';ctx.shadowBlur=10;ctx.shadowOffsetY=2;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(dx,dy,14,0,7);ctx.fill();ctx.shadowColor='transparent';
+ ctx.strokeStyle='#e30000';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(dx-4.5,dy-4.5);ctx.lineTo(dx+4.5,dy+4.5);ctx.moveTo(dx+4.5,dy-4.5);ctx.lineTo(dx-4.5,dy+4.5);ctx.stroke();
  ctx.restore();
 }
 
@@ -514,6 +530,7 @@ cv.addEventListener('pointerdown',e=>{
  if(ptrs.size>2)return;
  const s=get(sel);moved=false;
  if(s){const w=s.w*W,h=hOf(s,w),l=local(s,p);
+  if(Math.hypot(l.x+(w/2+8),l.y+(h/2+8))<26){ptrs.delete(e.pointerId);mode=null;del();tip('쿠션을 지웠어요');return}
   if(Math.hypot(l.x-(w/2+8),l.y-(h/2+8))<30){mode='hd';st={d:Math.hypot(p.x-s.x*W,p.y-s.y*H)||1,a:Math.atan2(p.y-s.y*H,p.x-s.x*W),w:s.w,rot:s.rot};return}}
  for(let i=items.length-1;i>=0;i--){const it=items[i],w=it.w*W,h=hOf(it,w),l=local(it,p);
   if(Math.abs(l.x)<=w/2+8&&Math.abs(l.y)<=h/2+8){sel=it.id;if(i<items.length-1)items=items.filter(x=>x!==it).concat(it); /* 누른 쿠션이 맨 앞으로 */mode='mv';st={dx:p.x-it.x*W,dy:p.y-it.y*H};render();ui();return}}
@@ -545,13 +562,13 @@ $('#front').addEventListener('click',()=>{const s=get(sel);if(!s)return;items=it
 function del(){if(!get(sel))return;items=items.filter(i=>i.id!==sel);sel=null;render();commit()}
 $('#del').addEventListener('click',del);
 $('#undo').addEventListener('click',undo);
-$('#reset').addEventListener('click',()=>{bg=sample;items=START();sel=null;hist=[JSON.stringify(items)];tip('예시 거실로 돌아왔어요');layout();ui();demo();scrollTo({top:0,behavior:'smooth'})});
+$('#reset').addEventListener('click',()=>{bg=sample;items=START();sel=null;hist=[JSON.stringify(items)];tip('예시 거실로 돌아왔어요');layout();ui();roomsUi();demo();scrollTo({top:0,behavior:'smooth'})});
 
 function load(file,cb){if(!file)return;const im=new Image();im.onload=()=>cb(im);im.onerror=()=>tip('이 사진은 열 수 없어요. 다른 사진을 골라 주세요');im.src=URL.createObjectURL(file)}
 $('#roomBtn').addEventListener('click',()=>$('#roomIn').click());
 $('#heroRoom').addEventListener('click',()=>$('#roomIn').click());
 $('#heroTry').addEventListener('click',()=>stage.scrollIntoView({behavior:'smooth',block:'center'}));
-$('#roomIn').addEventListener('change',e=>load(e.target.files[0],im=>{const u0=unit();bg=im;const r=unit()/u0;if(items.length&&Math.abs(r-1)>.001){items.forEach(it=>it.w=clamp(it.w*r,.03,.9));commit()}tip('쿠션을 소파 위로 끌어다 놓아 보세요');layout();scrollTo({top:0,behavior:'smooth'});e.target.value=''}));
+$('#roomIn').addEventListener('change',e=>load(e.target.files[0],im=>{const u0=unit();bg=im;const r=unit()/u0;if(items.length&&Math.abs(r-1)>.001){items.forEach(it=>it.w=clamp(it.w*r,.03,.9));commit()}tip('쿠션을 소파 위로 끌어다 놓아 보세요');layout();roomsUi();scrollTo({top:0,behavior:'smooth'});e.target.value=''}));
 $('#prodBtn').addEventListener('click',()=>$('#prodIn').click());
 $('#prodIn').addEventListener('change',e=>load(e.target.files[0],im=>{const k='p'+nid;imgs[k]=im;add(k,'내 사진');e.target.value=''}));
 
@@ -592,7 +609,17 @@ function demo(){
  DEMO.forEach((d,k)=>loadProd(d.i,0,key=>{out[k]={id:nid++,f:key,n:label(PROD[d.i],0),x:d.x,y:d.y,w:startW(imgs[key])*1.15,rot:0,tp:DEF_TP,ty:d.ty};
   if(++n===DEMO.length&&bg===sample&&!items.length){items=out;sel=null;hist=[JSON.stringify(items)];render();ui()}}));
 }
-{const ph=new Image();ph.onload=()=>{const was=bg===sample;sample=ph;if(was){bg=ph;layout();demo()}};ph.src='images/room-sample.webp'}
+// 예시 거실 여러 장 (힉스필드로 만든 사진). 첫 번째가 처음 보이는 거실이에요.
+// y: 그 사진에서 소파 위 쿠션이 놓이는 높이(0~1). 거실을 바꾸면 쿠션도 그 높이로 옮겨요.
+const ROOMS=[{n:'내추럴',f:'sample',y:.565},{n:'노을',f:'sunset',y:.53},{n:'저녁 조명',f:'moody',y:.5},{n:'미드센추리',f:'midcentury',y:.55},{n:'겨울 오후',f:'winter',y:.5},{n:'침실',f:'bedroom',y:.52}];
+const roomImg=[];
+function roomsUi(){$('#rooms').innerHTML=ROOMS.map((r,i)=>'<button data-r="'+i+'" aria-pressed="'+(!!roomImg[i]&&bg===roomImg[i])+'"><i class="rt" style="background-image:url(images/room-'+r.f+'-s.webp)"></i>'+r.n+'</button>').join('')+'<button class="my" id="myRoom"><i class="rt"><svg class="i"><use href="#i-cam"/></svg></i>우리 집</button>'}
+function setBg(im){const u0=unit();bg=im;const r=unit()/u0;if(items.length&&Math.abs(r-1)>.001){items.forEach(it=>it.w=clamp(it.w*r,.03,.9));commit()}layout();roomsUi()}
+function loadRoom(i,cb){if(roomImg[i])return cb(roomImg[i]);const im=new Image();im.onload=()=>{roomImg[i]=im;cb(im)};im.onerror=()=>tip('사진을 불러오지 못했어요');im.src='images/room-'+ROOMS[i].f+'.webp'}
+$('#rooms').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='myRoom')return $('#roomIn').click();
+ const i=+b.dataset.r;loadRoom(i,im=>{const j=roomImg.indexOf(bg);if(j>=0&&j!==i&&items.length){const d=ROOMS[i].y-ROOMS[j].y;items.forEach(it=>it.y=clamp(it.y+d,0,1))}setBg(im);tip(ROOMS[i].n+' 거실로 바꿨어요')})});
+roomsUi();
+loadRoom(0,im=>{const was=bg===sample;sample=im;if(was){bg=im;layout();roomsUi();demo()}});
 
 let outC=null;
 function placed(){const seen=new Set(),out=[];items.forEach(it=>{const p=prodOf(it);if(p&&!seen.has(it.f)){seen.add(it.f);out.push({...p,n:label(p,colOf(it))})}});return out}
