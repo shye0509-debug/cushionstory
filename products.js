@@ -34,51 +34,6 @@ window.PRODUCTS = [
     ]
   },
   {
-    "name": "더 탄탄 기도 명상 방석",
-    "tags": "군청 베이지 밤색 진옐로우 풀그린 그레이핑크 와인 그레이 먹색",
-    "image": "images/cs-2682503.webp",
-    "price": 36900,
-    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2682503",
-    "colors": [
-      {
-        "name": "군청",
-        "image": "images/cs-2682503.webp"
-      },
-      {
-        "name": "베이지",
-        "image": "images/colors/cs-2682503-c01.webp"
-      },
-      {
-        "name": "밤색",
-        "image": "images/colors/cs-2682503-c02.webp"
-      },
-      {
-        "name": "진옐로우",
-        "image": "images/colors/cs-2682503-c03.webp"
-      },
-      {
-        "name": "풀그린",
-        "image": "images/colors/cs-2682503-c04.webp"
-      },
-      {
-        "name": "그레이핑크",
-        "image": "images/colors/cs-2682503-c05.webp"
-      },
-      {
-        "name": "와인",
-        "image": "images/colors/cs-2682503-c06.webp"
-      },
-      {
-        "name": "그레이",
-        "image": "images/colors/cs-2682503-c07.webp"
-      },
-      {
-        "name": "먹색",
-        "image": "images/colors/cs-2682503-c09.webp"
-      }
-    ]
-  },
-  {
     "name": "무스 부클레 쿠션 방석 커버",
     "tags": "부클 뽀글이 차콜 그레이 회색 블랙 매트차콜 스노우화이트 솔트그레이 딥와인 패미닌그린",
     "image": "images/cushion-07.webp",
