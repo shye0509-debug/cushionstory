@@ -9,13 +9,6 @@
 // link  : 구매 페이지 주소. 모르면 null
 window.PRODUCTS = [
   {
-    "name": "부클 쿠션 아이보리",
-    "tags": "부클 뽀글이 boucle 아이보리 화이트 크림 겨울 정사각",
-    "image": "images/cushion-01.webp",
-    "price": null,
-    "link": null
-  },
-  {
     "name": "고급 자가드 로이드 쿠션 커버",
     "tags": "초록 자가드 그린 오프화이트 오트밀 스웨터 새틴린넨 라이트브라운 모카브라운 브라운 옐로우브라운 스노우그레이 실버그레이 미들그레이 차콜 그레이블루 스콜피온 내추럴그레이 스톤 문샷 허리케인 그레이시스카이 스카이 로얄 미드나잇블루 마티니크 와인",
     "image": "images/cushion-02.webp",

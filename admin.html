@@ -48,6 +48,10 @@ h2{font:19px "Do Hyeon",sans-serif;margin:0}
 .badge{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--band);color:var(--soft)}
 .badge.new{background:var(--acc);color:var(--acc-ink)}
 .empty{color:var(--soft);padding:20px 4px}
+#qcBar{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:12px}
+.qc{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px}
+.qc.F{background:light-dark(#fde2e0,#5a1f1c);color:light-dark(#b3261e,#ffb4ab)}
+.qc.B{background:light-dark(#fff3c4,#4d4110);color:light-dark(#7a5d00,#ffe08a)}
 .cols{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--soft)}
 .chip{display:inline-flex;align-items:center;gap:4px;border:1.5px solid var(--line);border-radius:999px;padding:2px 4px 2px 2px;background:var(--bg)}
 .chip.rep{border-color:var(--acc)}
@@ -93,6 +97,7 @@ code{font-size:12.5px;background:var(--chk);padding:1px 5px;border-radius:5px}
 <div class="col pad">
   <div id="status"><span><span class="dot" id="dot"></span><span id="stTxt">GitHub 연결 안 됨 · 저장은 파일 내려받기로만 돼요</span></span><button class="btn sm" id="setBtn">GitHub 연결 설정</button></div>
   <div id="bar"><h2>상품 <small id="cnt" style="font:14px 'Noto Sans KR';color:var(--soft)"></small></h2><button class="btn pri" id="addBtn">＋ 상품 추가</button></div>
+  <div id="qcBar"></div>
   <ul id="list"></ul>
   <p class="help" style="margin-top:18px">순서는 고객 화면 검색 목록 순서예요. 숨긴 상품은 고객 화면에 안 나와요. 바꾼 내용은 아래 <b>저장</b>을 눌러야 반영돼요.</p>
 </div>
@@ -203,13 +208,29 @@ function setProducts(arr){products=arr.map(p=>({...p,colors:p.colors?p.colors.ma
 const path=f=>(cfg.dir?cfg.dir.replace(/\/+$/,'')+'/':'')+f;
 const connected=()=>!!(cfg.repo&&cfg.token);
 
+// ---------- 누끼 판정 (F=불합격, B=애매) · 구매 링크의 branduid로 매칭 ----------
+const QC=Object.fromEntries('2673662:B;2366:B;2674159:B;2678838:F;2673671:B;2685421:B;2685409:F;2685325:B;2685324:B;2685323:B;2685322:B;2685321:B;2685320:B;2685319:B;2684598:F;2684489:B;2684486:B;2683194:B;2682893:B'.split(';').map(s=>s.split(':')));
+const QC_NAME={F:'누끼 불합격',B:'누끼 애매'};
+const qcOf=p=>{const m=/branduid=(\d+)/.exec(p.link||'');return m?QC[m[1]]||null:null};
+let qcFilter='all';
+function renderQcBar(){
+ const B=$('#qcBar');B.innerHTML='';
+ const n={F:0,B:0};products.forEach(p=>{const q=qcOf(p);if(q)n[q]++});
+ [['all',`전체 ${products.length}개`],['F',`${QC_NAME.F} ${n.F}개`],['B',`${QC_NAME.B} ${n.B}개`]].forEach(([k,t])=>{
+  const b=document.createElement('button');b.className='btn sm'+(qcFilter===k?' on':'');b.textContent=t;b.setAttribute('aria-pressed',qcFilter===k);
+  b.onclick=()=>{qcFilter=k;render()};B.appendChild(b)});
+}
+
 // ---------- 목록 화면 ----------
 function render(){
  const L=$('#list');L.innerHTML='';
+ renderQcBar();
  $('#cnt').textContent=`${products.length}개 · 숨김 ${products.filter(p=>p.hidden).length}개`;
  if(!products.length){L.innerHTML='<li class="empty">아직 상품이 없어요. "＋ 상품 추가"를 눌러 보세요.</li>'}
  const base=original?JSON.parse(original):[];
  products.forEach((p,i)=>{
+  const qc=qcOf(p);
+  if(qcFilter!=='all'&&qc!==qcFilter)return;
   const li=document.createElement('li');li.className='card'+(p.hidden?' hid':'');
   const hs=hsOf(p),h0=hs[0],nb=hs.some(h=>h._blob);
   const was=base.find(b=>imagesOf(b).some(im=>imagesOf(p).includes(im)))||base.find(b=>p._replaced&&b.name===p.name);
@@ -219,7 +240,7 @@ function render(){
    <div class="two"><input inputmode="numeric" placeholder="가격(원)" aria-label="가격"><input type="url" placeholder="구매 링크 https://…" aria-label="구매 링크"></div>
    <input placeholder="검색어 (예: 부클 아이보리 겨울)" aria-label="검색어"></div>
   <div class="cols"><span>색상</span><span class="chips"></span><button class="btn sm" data-a="addc">＋ 색상 추가</button></div>
-  <div class="acts"><span class="badge"></span><span class="sp"></span>
+  <div class="acts">${qc?`<span class="qc ${qc}">${QC_NAME[qc]}</span>`:''}<span class="badge"></span><span class="sp"></span>
    <button class="btn sm" data-a="up" aria-label="위로">▲</button><button class="btn sm" data-a="down" aria-label="아래로">▼</button>
    <button class="btn sm" data-a="hide"></button><button class="btn sm dng" data-a="del">삭제</button></div>`;
   const srcOf=h=>h._url||h.image+(h._v?'?v='+h._v:'');
