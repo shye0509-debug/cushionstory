@@ -240,13 +240,6 @@ window.PRODUCTS = [
     ]
   },
   {
-    "name": "데일리 코듀로이 각방석 45x45",
-    "tags": "서울의아침 저녁하늘 레드벨벳 깨끗한날 석양이진다 나홀로집에 포도쥬스",
-    "image": "images/cs-2366.webp",
-    "price": 24900,
-    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2366"
-  },
-  {
     "name": "고급 자가드 아마레또 방석 커버",
     "tags": "레드오렌지 아이보리스카이 그레이블랙 블랙브라운 스카이그레이 네이비브라운 그린오렌지",
     "image": "images/cs-2610.webp",
@@ -1144,115 +1137,6 @@ window.PRODUCTS = [
     "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2668698"
   },
   {
-    "name": "고급 자가드 로이드 방석 커버",
-    "tags": "오트밀 베이지 자가드 방석 오프화이트 스웨터 새틴린넨 라이트브라운 모카브라운 브라운 옐로우브라운 스노우그레이 실버그레이 미들그레이 차콜 그레이블루 스콜피온 내추럴그레이 스톤 문샷 허리케인 그레이시스카이 스카이 로얄 미드나잇블루 마티니크 그린 와인",
-    "image": "images/cs-2673671.webp",
-    "price": 16900,
-    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2673671",
-    "colors": [
-      {
-        "name": "01.오프화이트",
-        "image": "images/cs-2673671.webp"
-      },
-      {
-        "name": "02.오트밀",
-        "image": "images/colors/cs-2673671-c02.webp"
-      },
-      {
-        "name": "03.스웨터",
-        "image": "images/colors/cs-2673671-c03.webp"
-      },
-      {
-        "name": "04.새틴린넨",
-        "image": "images/colors/cs-2673671-c04.webp"
-      },
-      {
-        "name": "05.라이트브라운",
-        "image": "images/colors/cs-2673671-c05.webp"
-      },
-      {
-        "name": "06.모카브라운",
-        "image": "images/colors/cs-2673671-c06.webp"
-      },
-      {
-        "name": "07.브라운",
-        "image": "images/colors/cs-2673671-c07.webp"
-      },
-      {
-        "name": "08.옐로우브라운",
-        "image": "images/colors/cs-2673671-c08.webp"
-      },
-      {
-        "name": "09.스노우그레이",
-        "image": "images/colors/cs-2673671-c09.webp"
-      },
-      {
-        "name": "10.실버그레이",
-        "image": "images/colors/cs-2673671-c10.webp"
-      },
-      {
-        "name": "11.미들그레이",
-        "image": "images/colors/cs-2673671-c11.webp"
-      },
-      {
-        "name": "12.차콜",
-        "image": "images/colors/cs-2673671-c12.webp"
-      },
-      {
-        "name": "13.그레이블루",
-        "image": "images/colors/cs-2673671-c13.webp"
-      },
-      {
-        "name": "14.스콜피온",
-        "image": "images/colors/cs-2673671-c14.webp"
-      },
-      {
-        "name": "15.내추럴그레이",
-        "image": "images/colors/cs-2673671-c15.webp"
-      },
-      {
-        "name": "16.스톤",
-        "image": "images/colors/cs-2673671-c16.webp"
-      },
-      {
-        "name": "17.문샷",
-        "image": "images/colors/cs-2673671-c17.webp"
-      },
-      {
-        "name": "18.허리케인",
-        "image": "images/colors/cs-2673671-c18.webp"
-      },
-      {
-        "name": "19.그레이시스카이",
-        "image": "images/colors/cs-2673671-c19.webp"
-      },
-      {
-        "name": "20.스카이",
-        "image": "images/colors/cs-2673671-c20.webp"
-      },
-      {
-        "name": "21.로얄",
-        "image": "images/colors/cs-2673671-c21.webp"
-      },
-      {
-        "name": "22.미드나잇블루",
-        "image": "images/colors/cs-2673671-c22.webp"
-      },
-      {
-        "name": "23.마티니크",
-        "image": "images/colors/cs-2673671-c23.webp"
-      },
-      {
-        "name": "24.그린",
-        "image": "images/colors/cs-2673671-c24.webp"
-      },
-      {
-        "name": "25.와인",
-        "image": "images/colors/cs-2673671-c25.webp"
-      }
-    ]
-  },
-  {
     "name": "폭신한 구름 쿠션 방석 커버 4color",
     "tags": "핑크 퍼 털 타로핑크 화이트 베이지 차콜",
     "image": "images/cs-2676807.webp",
@@ -1534,35 +1418,6 @@ window.PRODUCTS = [
     "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2685394"
   },
   {
-    "name": "프리미엄 구름자리 절 명상방석",
-    "tags": "아이보리 명상 방석 베이지 브라운 카키 네이비 그레이",
-    "image": "images/cs-2685421.webp",
-    "price": 46900,
-    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2685421",
-    "colors": [
-      {
-        "name": "베이지",
-        "image": "images/cs-2685421.webp"
-      },
-      {
-        "name": "브라운",
-        "image": "images/colors/cs-2685421-c02.webp"
-      },
-      {
-        "name": "카키",
-        "image": "images/colors/cs-2685421-c03.webp"
-      },
-      {
-        "name": "네이비",
-        "image": "images/colors/cs-2685421-c04.webp"
-      },
-      {
-        "name": "그레이",
-        "image": "images/colors/cs-2685421-c05.webp"
-      }
-    ]
-  },
-  {
     "name": "크리스마스 무비 시리즈 쿠션 커버 4종 50x50",
     "tags": "크리스마스 레드 영화",
     "image": "images/cs-2685478.webp",
@@ -1730,106 +1585,6 @@ window.PRODUCTS = [
     "image": "images/cs-2685385.webp",
     "price": 13900,
     "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2685385"
-  },
-  {
-    "name": "폭신한 푸들 원형 쿠션 방석 커버",
-    "tags": "브라운 화이트 핑크 초코브라운",
-    "image": "images/cs-2685325.webp",
-    "price": 18500,
-    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2685325",
-    "colors": [
-      {
-        "name": "브라운",
-        "image": "images/cs-2685325.webp"
-      },
-      {
-        "name": "화이트",
-        "image": "images/colors/cs-2685325-c01.webp"
-      },
-      {
-        "name": "핑크",
-        "image": "images/colors/cs-2685325-c02.webp"
-      },
-      {
-        "name": "초코브라운",
-        "image": "images/colors/cs-2685325-c04.webp"
-      }
-    ]
-  },
-  {
-    "name": "포근한 구름 원형 쿠션 방석 커버",
-    "tags": "화이트 타로핑크 베이지 차콜",
-    "image": "images/cs-2685324.webp",
-    "price": 18500,
-    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2685324",
-    "colors": [
-      {
-        "name": "화이트",
-        "image": "images/cs-2685324.webp"
-      },
-      {
-        "name": "타로핑크",
-        "image": "images/colors/cs-2685324-c02.webp"
-      },
-      {
-        "name": "베이지",
-        "image": "images/colors/cs-2685324-c03.webp"
-      },
-      {
-        "name": "차콜",
-        "image": "images/colors/cs-2685324-c04.webp"
-      }
-    ]
-  },
-  {
-    "name": "오드 카치온 모달와플 원형 쿠션 방석 커버",
-    "tags": "아이보리 라이트핑크 베이지 옐로우 스카이",
-    "image": "images/cs-2685323.webp",
-    "price": 16500,
-    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2685323",
-    "colors": [
-      {
-        "name": "아이보리",
-        "image": "images/cs-2685323.webp"
-      },
-      {
-        "name": "라이트핑크",
-        "image": "images/colors/cs-2685323-c02.webp"
-      },
-      {
-        "name": "베이지",
-        "image": "images/colors/cs-2685323-c03.webp"
-      },
-      {
-        "name": "옐로우",
-        "image": "images/colors/cs-2685323-c04.webp"
-      },
-      {
-        "name": "스카이",
-        "image": "images/colors/cs-2685323-c05.webp"
-      }
-    ]
-  },
-  {
-    "name": "말랑 도트 원형 쿠션 방석 커버",
-    "tags": "",
-    "image": "images/cs-2685322.webp",
-    "price": 24900,
-    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2685322"
-  },
-  {
-    "name": "리본 포인트 오가닉 체크 원형 방석 커버",
-    "tags": "A타입(무지) B타입(잔체크) D타입(스트라이프)",
-    "image": "images/cs-2685321.webp",
-    "price": 21900,
-    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2685321"
-  },
-  {
-    "name": "빈티지 플라워 원형 쿠션 방석 커버 7종",
-    "tags": "",
-    "image": "images/cs-2685320.webp",
-    "price": 18800,
-    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2685320"
   },
   {
     "name": "베베 원형 쿠션 방석 커버",
@@ -2297,13 +2052,6 @@ window.PRODUCTS = [
     "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2683195"
   },
   {
-    "name": "빈티지 플라워 원형 쿠션 방석 커버 7종",
-    "tags": "",
-    "image": "images/cs-2683194.webp",
-    "price": 17800,
-    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2683194"
-  },
-  {
     "name": "빈티지 플라워 시리즈 7종",
     "tags": "",
     "image": "images/cs-2683193.webp",
@@ -2416,13 +2164,6 @@ window.PRODUCTS = [
         "image": "images/colors/cs-2682897-c07.webp"
       }
     ]
-  },
-  {
-    "name": "사랑스런폭신누빔 하트팝 누빔 방석 커버",
-    "tags": "",
-    "image": "images/cs-2682893.webp",
-    "price": 18900,
-    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2682893"
   },
   {
     "name": "물방울 도비 면 쿠션 커버 7color",
