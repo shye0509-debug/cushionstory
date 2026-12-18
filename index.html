@@ -197,7 +197,11 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 
 /* ---------- 아래 떠 있는 막대 ---------- */
 nav{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:7;width:min(calc(100% - 32px),420px);padding:6px;border-radius:999px;background:rgba(29,29,31,.82);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);box-shadow:0 12px 40px rgba(0,0,0,.25);color:#fff}
-nav>div{display:grid;grid-template-columns:52px 1fr 52px;gap:6px;align-items:center}
+nav>div{display:grid;grid-template-columns:52px 1fr 52px 52px;gap:4px;align-items:center}
+#buyAll{position:relative}
+#buyAll b{position:absolute;top:6px;right:4px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--blue);color:#fff;font-size:11.5px;font-weight:700;line-height:19px;text-align:center}
+#buyAll b:empty{display:none}
+@media (max-width:380px){nav .pill{padding:0 12px;font-size:15px}nav .pill svg.i{display:none}}
 .icb{display:grid;place-items:center;width:52px;height:52px;border:0;border-radius:50%;background:none;color:#fff;transition:background .2s,opacity .2s}
 .icb:hover{background:rgba(255,255,255,.12)}
 .icb:disabled{opacity:.3;cursor:default;background:none}
@@ -233,16 +237,16 @@ dialog img{display:block;width:100%;max-height:52vh;object-fit:contain;border-ra
 .ch b{font-size:19px;font-weight:700;letter-spacing:-.02em}
 .ch span{font-size:14px;color:var(--soft)}
 .ch span b{font-size:15px;color:var(--ink);font-weight:600;letter-spacing:0}
-#cart{list-style:none;margin:0;padding:0}
-#cart li{display:flex;align-items:center;gap:12px;padding:12px 0;font-size:15px;line-height:1.35}
-#cart li+li{border-top:1px solid var(--line)}
-#cart .ci{width:56px;height:56px;border-radius:14px;flex:none;background:var(--tile) center/82% no-repeat}
-#cart li>span{flex:1;min-width:0;display:grid;gap:2px}
-#cart .cn{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#cart .cc{font-size:13px;color:var(--soft)}
-#cart .cp{font-size:14px}
-#cart a.pill{min-height:34px;padding:0 15px;font-size:14px;flex:none}
-#cart a[aria-disabled]{background:var(--fill);color:var(--faint);pointer-events:none}
+ul.cart{list-style:none;margin:0;padding:0}
+ul.cart li{display:flex;align-items:center;gap:12px;padding:12px 0;font-size:15px;line-height:1.35}
+ul.cart li+li{border-top:1px solid var(--line)}
+ul.cart .ci{width:56px;height:56px;border-radius:14px;flex:none;background:var(--tile) center/82% no-repeat}
+ul.cart li>span{flex:1;min-width:0;display:grid;gap:2px}
+ul.cart .cn{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ul.cart .cc{font-size:13px;color:var(--soft)}
+ul.cart .cp{font-size:14px}
+ul.cart a.pill{min-height:34px;padding:0 15px;font-size:14px;flex:none}
+ul.cart a[aria-disabled]{background:var(--fill);color:var(--faint);pointer-events:none}
 .cnote{margin:8px 0 0;padding:12px 14px;border-radius:14px;background:var(--tile);font-size:13px;color:var(--soft);line-height:1.5}
 .cnote:empty{display:none}
 #msg{margin:12px 0 0;min-height:1.4em;font-size:14px;color:var(--blue);text-align:center}
@@ -254,6 +258,7 @@ dialog img{display:block;width:100%;max-height:52vh;object-fit:contain;border-ra
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 12.5a1 1 0 0 1-1 .5H7a1 1 0 0 1-1-.5z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></symbol>
  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
  <symbol id="i-cam" viewBox="0 0 24 24"><path d="M14.5 4h-5L7.5 6.5H4.5A2 2 0 0 0 2.5 8.5v9a2 2 0 0 0 2 2h15a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></symbol>
  <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 19.5h14"/></symbol>
@@ -347,6 +352,7 @@ dialog img{display:block;width:100%;max-height:52vh;object-fit:contain;border-ra
 <nav aria-label="주요 동작"><div>
   <button class="icb" id="undo" aria-label="되돌리기" title="되돌리기"><svg class="i"><use href="#i-undo"/></svg></button>
   <button class="pill" id="roomBtn"><svg class="i"><use href="#i-cam"/></svg>우리집 거실 사진 올리기</button>
+  <button class="icb" id="buyAll" aria-label="사진 속 쿠션 구매하기" title="구매하기"><svg class="i"><use href="#i-bag"/></svg><b id="buyCnt"></b></button>
   <button class="icb" id="save" aria-label="사진 저장·보내기" title="저장·보내기"><svg class="i"><use href="#i-share"/></svg></button>
 </div></nav>
 <input class="vh" type="file" id="roomIn" accept="image/*">
@@ -363,11 +369,22 @@ dialog img{display:block;width:100%;max-height:52vh;object-fit:contain;border-ra
     <button id="shLink"><span class="sc"><svg class="i"><use href="#i-link"/></svg></span>링크 복사</button>
   </div>
   <p id="msg"></p>
-  <div class="ch"><b>사진 속 쿠션</b><span id="cartSum"></span></div>
-  <ul id="cart"></ul>
-  <p class="cnote" id="cnote"></p>
+  <div class="ch"><b>사진 속 쿠션</b><span class="csum"></span></div>
+  <ul class="cart"></ul>
+  <p class="cnote"></p>
   <div class="btns">
     <button class="pill gray" id="close">닫기</button>
+  </div>
+</div></dialog>
+
+<dialog id="buyDlg"><div class="sheet">
+  <div class="grab"></div>
+  <h3>사진 속 쿠션 구매하기</h3>
+  <div class="ch" style="margin-top:0;border-top:0;padding-top:0"><b>담은 쿠션</b><span class="csum"></span></div>
+  <ul class="cart"></ul>
+  <p class="cnote"></p>
+  <div class="btns">
+    <button class="pill gray" id="buyClose">닫기</button>
   </div>
 </div></dialog>
 
@@ -560,7 +577,7 @@ function colorUi(s,pp){
    render();commit();tip(pp.cols[j].name+'(으)로 바꿨어요')})};
 }
 function buyLink(a,p){if(p.link){a.href=p.link;a.removeAttribute('aria-disabled');a.textContent='구매하기'}else{a.removeAttribute('href');a.setAttribute('aria-disabled','true');a.textContent='링크 준비 중'}}
-function ui(){fitUi();
+function ui(){fitUi();{const n=placed().reduce((a,p)=>a+p.q,0);$('#buyCnt').textContent=n||'';$('#buyAll').disabled=!n}
  const s=get(sel);$('#selOn').hidden=!s;$('#selOff').hidden=!!s;
  const pp=prodOf(s);
  $('#selName').textContent=s&&!pp?s.n||'':'';
@@ -759,14 +776,14 @@ let outC=null;
 // 사진 속 상품 (같은 상품·같은 색상은 한 줄로, 개수 q)
 function placed(){const m=new Map();items.forEach(it=>{const p=prodOf(it);if(!p)return;const o=m.get(it.f);if(o){o.q++;return}
  const c=colOf(it);m.set(it.f,{...p,n:label(p,c),base:p.n,cn:p.cols?p.cols[c].name:'',c,thumb:p.cols?p.cols[c].image:p.img,q:1})});return [...m.values()]}
-function cart(){const ps=placed();
- $('#cart').innerHTML=ps.length?ps.map((p,i)=>'<li><i class="ci" style="background-image:url(&quot;'+esc(p.thumb)+'&quot;)"></i><span><span class="cn">'+esc(p.base)+'</span>'+
+function cart(root=$('#dlg')){const ps=placed();const Q=s=>root.querySelector(s);
+ Q('.cart').innerHTML=ps.length?ps.map((p,i)=>'<li><i class="ci" style="background-image:url(&quot;'+esc(p.thumb)+'&quot;)"></i><span><span class="cn">'+esc(p.base)+'</span>'+
   '<span class="cc">'+(p.cn?'색상 '+esc(p.cn)+' · ':'')+p.q+'개</span><span class="cp">'+(p.price!=null?'<b>'+won(p.price*p.q)+'</b>':'<span class="tbd">가격 확인 중</span>')+'</span></span><a class="pill" data-ci="'+i+'" target="_blank" rel="noopener">구매하기</a></li>').join('')
   :'<li><span class="cc">사진에 쇼핑몰 쿠션이 없어요. 아래 목록에서 쿠션을 올려 보세요.</span></li>';
- $('#cart').querySelectorAll('a').forEach(a=>buyLink(a,ps[a.dataset.ci]));
+ Q('.cart').querySelectorAll('a').forEach(a=>buyLink(a,ps[a.dataset.ci]));
  const n=ps.reduce((s,p)=>s+p.q,0),known=ps.filter(p=>p.price!=null),sum=known.reduce((s,p)=>s+p.price*p.q,0);
- $('#cartSum').innerHTML=n?n+'개'+(known.length?' · 합계 <b>'+won(sum)+'</b>'+(known.length<ps.length?' + α':''):''):'';
- $('#cnote').textContent=ps.length?'구매하기를 누르면 쇼핑몰 상품 페이지가 열려요. '+(ps.some(p=>p.cn)?'위에 적힌 색상을 골라 ':'')+'장바구니에 담아 주세요. 합계는 할인·배송비 전 금액이에요.':'';
+ Q('.csum').innerHTML=n?n+'개'+(known.length?' · 합계 <b>'+won(sum)+'</b>'+(known.length<ps.length?' + α':''):''):'';
+ Q('.cnote').textContent=ps.length?'구매하기를 누르면 쇼핑몰 상품 페이지가 열려요. '+(ps.some(p=>p.cn)?'위에 적힌 색상을 골라 ':'')+'장바구니에 담아 주세요. 합계는 할인·배송비 전 금액이에요.':'';
 }
 // 공유 링크: 지금 사진에 올린 쇼핑몰 쿠션이 그대로 올라간 채 열려요
 function shareUrl(){const base=/^https?:$/.test(location.protocol)?location.origin+location.pathname:SITE;
@@ -821,6 +838,9 @@ $('#shKakao').addEventListener('click',async()=>{
   say('')}
  catch(e){say('카카오톡 보내기가 안 됐어요. 옆의 "보내기"를 눌러 주세요.')}});
 $('#close').addEventListener('click',()=>$('#dlg').close());
+$('#buyAll').addEventListener('click',()=>{cart($('#buyDlg'));$('#buyDlg').showModal()});
+$('#buyClose').addEventListener('click',()=>$('#buyDlg').close());
+$('#buyDlg').addEventListener('click',e=>{if(e.target.id==='buyDlg')$('#buyDlg').close()});
 
 addEventListener('keydown',e=>{
  if(e.target.closest('input,dialog'))return;
