@@ -7,7 +7,7 @@
 .quickBtn.cs-has-tryon{top:-228px}
 #cs-tryon-float.cs-alone{position:fixed;right:16px;bottom:190px;z-index:8}
 @media (hover:none){#cs-tryon-float .cs-tryon-label{display:none}}
-#cs-tryon-panel{position:fixed;inset:0;z-index:99990;visibility:hidden;pointer-events:none;transition:visibility 0s .35s}
+#cs-tryon-panel{position:fixed;inset:0;z-index:2147483000;visibility:hidden;pointer-events:none;transition:visibility 0s .35s}
 #cs-tryon-panel.on{visibility:visible;pointer-events:auto;transition:none}
 #cs-tryon-panel .cs-tp-dim{position:absolute;inset:0;background:rgba(0,0,0,.35);opacity:0;transition:opacity .3s}
 #cs-tryon-panel.on .cs-tp-dim{opacity:1}

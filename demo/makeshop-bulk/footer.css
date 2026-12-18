@@ -1,4 +1,4 @@
-#cs-bulk{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);font-family:Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:#1d1d1f;letter-spacing:-.01em}
+#cs-bulk{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);font-family:Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:#1d1d1f;letter-spacing:-.01em}
 #cs-bulk[hidden]{display:none}
 #cs-bulk *{box-sizing:border-box}
 #cs-bulk .csb-box{display:flex;flex-direction:column;width:min(560px,92vw);max-height:88vh;border-radius:24px;background:#fff;box-shadow:0 24px 60px rgba(0,0,0,.25);overflow:hidden}
