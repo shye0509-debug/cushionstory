@@ -1307,13 +1307,6 @@ window.PRODUCTS = [
     "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2685385"
   },
   {
-    "name": "듀라론 파워냉감 베개커버",
-    "tags": "스노우 다이아",
-    "image": "images/cs-2685247.webp",
-    "price": 19900,
-    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2685247"
-  },
-  {
     "name": "행운의 해바라기 커버",
     "tags": "화이트 옐로우",
     "image": "images/cs-2684616.webp",
