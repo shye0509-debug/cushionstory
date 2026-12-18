@@ -203,6 +203,7 @@ nav>div{display:grid;grid-template-columns:52px 1fr 52px;gap:6px;align-items:cen
 .icb:disabled{opacity:.3;cursor:default;background:none}
 .icb svg.i{width:22px;height:22px}
 nav .pill{min-height:52px;font-size:16px;font-weight:600}
+@media (max-width:380px){nav .pill{padding:0 12px;font-size:15px;gap:4px}}
 @media (min-width:1000px){.chips,#cols{margin-inline:0;padding-inline:0}nav{left:calc(max(20px,(100vw - 1200px)/2) + (min(100vw,1240px) - 472px)/2)}}
 
 /* ---------- 저장 시트 ---------- */
@@ -279,7 +280,7 @@ dialog img{display:block;width:100%;max-height:52vh;object-fit:contain;border-ra
   <h1>우리 집 소파에,<br>먼저 놓아 보세요.</h1>
   <p>거실 사진 한 장이면 충분해요. 쿠션을 올려 보고, 어울리면 그때 고르세요.</p>
   <div class="cta">
-    <button class="pill" id="heroRoom">거실 사진 올리기</button>
+    <button class="pill" id="heroRoom">우리집 거실 사진 올리기</button>
     <button class="tlink" id="heroTry">예시 거실로 해보기<svg class="i"><use href="#i-down"/></svg></button>
   </div>
 </header>
@@ -345,7 +346,7 @@ dialog img{display:block;width:100%;max-height:52vh;object-fit:contain;border-ra
 
 <nav aria-label="주요 동작"><div>
   <button class="icb" id="undo" aria-label="되돌리기" title="되돌리기"><svg class="i"><use href="#i-undo"/></svg></button>
-  <button class="pill" id="roomBtn"><svg class="i"><use href="#i-cam"/></svg>거실 사진 올리기</button>
+  <button class="pill" id="roomBtn"><svg class="i"><use href="#i-cam"/></svg>우리집 거실 사진 올리기</button>
   <button class="icb" id="save" aria-label="사진 저장·보내기" title="저장·보내기"><svg class="i"><use href="#i-share"/></svg></button>
 </div></nav>
 <input class="vh" type="file" id="roomIn" accept="image/*">
