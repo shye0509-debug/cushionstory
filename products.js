@@ -327,14 +327,14 @@ window.PRODUCTS = [
   {
     "name": "허니 와플 소파 쿠션 커버 A타입",
     "tags": "옐로우 노랑 체크",
-    "image": "images/cushion-08.webp",
+    "image": "images/cs-2681084-a.webp",
     "price": 16800,
     "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2681084"
   },
   {
     "name": "허니 와플 소파 쿠션 커버 B타입",
     "tags": "블루 파랑 체크",
-    "image": "images/cushion-09.webp",
+    "image": "images/cs-2681084-b.webp",
     "price": 16800,
     "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2681084"
   },
