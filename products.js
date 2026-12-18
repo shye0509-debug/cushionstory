@@ -517,17 +517,17 @@ window.PRODUCTS = [
   {
     "name": "따듯한 포포 쿠션 방석 커버",
     "tags": "핑크 분홍 뽀글이 인디핑크 화이트 베이지 그레이",
-    "image": "images/cushion-05.webp",
+    "image": "images/colors/cs-2673364-c01.webp",
     "price": 14900,
     "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2673364",
     "colors": [
       {
         "name": "인디핑크",
-        "image": "images/cushion-05.webp"
+        "image": "images/colors/cs-2673364-c01.webp"
       },
       {
         "name": "화이트",
-        "image": "images/cushion-06.webp"
+        "image": "images/colors/cs-2673364-c03.webp"
       },
       {
         "name": "베이지",
