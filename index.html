@@ -384,6 +384,7 @@ ul.cart a[aria-disabled]{background:var(--fill);color:var(--faint);pointer-event
   <ul class="cart"></ul>
   <p class="cnote"></p>
   <div class="btns">
+    <a class="pill" id="cartAll" target="_blank" rel="noopener">전체 장바구니 담기</a>
     <button class="pill gray" id="buyClose">닫기</button>
   </div>
 </div></dialog>
@@ -783,7 +784,7 @@ function cart(root=$('#dlg')){const ps=placed();const Q=s=>root.querySelector(s)
  Q('.cart').querySelectorAll('a').forEach(a=>buyLink(a,ps[a.dataset.ci]));
  const n=ps.reduce((s,p)=>s+p.q,0),known=ps.filter(p=>p.price!=null),sum=known.reduce((s,p)=>s+p.price*p.q,0);
  Q('.csum').innerHTML=n?n+'개'+(known.length?' · 합계 <b>'+won(sum)+'</b>'+(known.length<ps.length?' + α':''):''):'';
- Q('.cnote').textContent=ps.length?'구매하기를 누르면 쇼핑몰 상품 페이지가 열려요. '+(ps.some(p=>p.cn)?'위에 적힌 색상을 골라 ':'')+'장바구니에 담아 주세요. 합계는 할인·배송비 전 금액이에요.':'';
+ Q('.cnote').textContent=ps.length&&root.id==='buyDlg'?'전체 장바구니 담기를 누르면 쇼핑몰에서 사이즈만 골라 한 번에 담을 수 있어요. 합계는 할인·배송비 전 금액이에요.':ps.length?'구매하기를 누르면 쇼핑몰 상품 페이지가 열려요. '+(ps.some(p=>p.cn)?'위에 적힌 색상을 골라 ':'')+'장바구니에 담아 주세요. 합계는 할인·배송비 전 금액이에요.':'';
 }
 // 공유 링크: 지금 사진에 올린 쇼핑몰 쿠션이 그대로 올라간 채 열려요
 function shareUrl(){const base=/^https?:$/.test(location.protocol)?location.origin+location.pathname:SITE;
@@ -838,7 +839,11 @@ $('#shKakao').addEventListener('click',async()=>{
   say('')}
  catch(e){say('카카오톡 보내기가 안 됐어요. 옆의 "보내기"를 눌러 주세요.')}});
 $('#close').addEventListener('click',()=>$('#dlg').close());
-$('#buyAll').addEventListener('click',()=>{cart($('#buyDlg'));$('#buyDlg').showModal()});
+// 전체 장바구니 담기: 쇼핑몰 장바구니 화면에서 '한 번에 담기' 창이 열려요 (메이크샵 공통 하단 코드)
+function cartAllUrl(){const ps=placed().filter(p=>bid(p)).slice(0,8);if(!ps.length)return '';
+ const mob=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+ return 'https://www.cushionstory.com/'+(mob?'m/basket.html':'shop/basket.html')+'#cstry='+encodeURIComponent(ps.map(p=>bid(p)+'~'+(p.cn||'').replace(/[~|]/g,'')+'~'+p.q).join('|'))}
+$('#buyAll').addEventListener('click',()=>{cart($('#buyDlg'));const u=cartAllUrl(),a=$('#cartAll');a.hidden=!u;if(u)a.href=u;$('#buyDlg').showModal()});
 $('#buyClose').addEventListener('click',()=>$('#buyDlg').close());
 $('#buyDlg').addEventListener('click',e=>{if(e.target.id==='buyDlg')$('#buyDlg').close()});
 
