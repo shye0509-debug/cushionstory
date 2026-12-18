@@ -279,7 +279,7 @@ ul.cart a[aria-disabled]{background:var(--fill);color:var(--faint);pointer-event
  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
 </svg>
 
-<div class="bar"><div class="wrap"><span class="logo">쿠션이야기</span><a href="https://www.cushionstory.com/" target="_blank" rel="noopener">쇼핑몰 가기</a></div></div>
+<div class="bar"><div class="wrap"><span class="logo">쿠션이야기</span><a id="shopLink" href="https://www.cushionstory.com/" target="_blank" rel="noopener">쇼핑몰 가기</a></div></div>
 
 <header class="wrap hero">
   <h1>우리 집 소파에,<br>먼저 놓아 보세요.</h1>
@@ -859,6 +859,14 @@ addEventListener('keydown',e=>{
 const ro=new ResizeObserver(()=>layout());ro.observe(stage);
 addEventListener('resize',layout);
 layout();ui();
+}
+// 쇼핑몰 안 옆 창으로 열렸을 때: 쇼핑몰 링크는 새 창 대신 같은 창에서 이어지고, 위 링크는 닫기가 돼요
+if(window.parent!==window){
+ const post=d=>window.parent.postMessage(d,'*');
+ const sl=document.getElementById('shopLink');sl.textContent='닫기';
+ sl.addEventListener('click',e=>{e.preventDefault();post({type:'cs-tryon-close'})});
+ document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a||a===sl)return;
+  if(/^https:\/\/(www\.|m\.)?cushionstory\.com\//.test(a.href)){e.preventDefault();post({type:'cs-tryon-go',url:a.href})}},true);
 }
 </script>
 </body>
