@@ -178,6 +178,23 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 .rooms .my .rt{display:grid;place-items:center;color:var(--blue);background:var(--fill)}
 .rooms .my svg.i{width:24px;height:24px}
 
+/* ---------- 휴대폰: 쿠션을 고르면 조절 바가 화면 아래에 붙어요 (사진을 보면서 조절) ---------- */
+.dockhd{display:none}
+@media (max-width:999px){
+ body.editing nav{opacity:0;pointer-events:none;transform:translateX(-50%) translateY(20px)}
+ nav{transition:opacity .25s,transform .3s var(--ease)}
+ body.editing{padding-bottom:calc(190px + env(safe-area-inset-bottom,0px))}
+ body.editing #dock{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:8;width:min(calc(100% - 20px),480px);padding:8px 14px 4px;border-radius:24px;background:light-dark(rgba(255,255,255,.9),rgba(28,28,30,.9));-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);box-shadow:0 10px 40px rgba(0,0,0,.22),0 0 0 .5px rgba(0,0,0,.08);animation:dockup .35s var(--ease)}
+ body.editing .dockhd{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:6px;margin-bottom:6px}
+ body.editing #dock .adj{min-height:46px}
+ #dockName{font-size:13px;font-weight:600;color:var(--soft);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .dicb{display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:50%;background:none;color:var(--ink)}
+ .dicb:disabled{opacity:.3}
+ .dicb svg.i{width:20px;height:20px}
+ .dok{min-height:34px;padding:0 16px;border:0;border-radius:999px;background:var(--blue);color:#fff;font-size:15px;font-weight:600}
+}
+@keyframes dockup{from{transform:translateX(-50%) translateY(110%);opacity:0}}
+
 /* ---------- 아래 떠 있는 막대 ---------- */
 nav{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:7;width:min(calc(100% - 32px),420px);padding:6px;border-radius:999px;background:rgba(29,29,31,.82);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);box-shadow:0 12px 40px rgba(0,0,0,.25);color:#fff}
 nav>div{display:grid;grid-template-columns:52px 1fr 52px;gap:6px;align-items:center}
@@ -282,6 +299,8 @@ dialog img{display:block;width:100%;max-height:52vh;object-fit:contain;border-ra
       <div id="buy" hidden><i class="bi" id="buyImg"></i><span class="bt"><span id="buyName"></span><span id="buyPrice"></span></span><a class="pill" id="buyBtn" target="_blank" rel="noopener">구매하기</a></div>
       <div id="selOn">
         <div id="cols" hidden></div>
+        <div id="dock">
+        <div class="dockhd"><button class="dicb" id="undo2" aria-label="되돌리기"><svg class="i"><use href="#i-undo"/></svg></button><span id="dockName"></span><button class="dok" id="done">완료</button></div>
         <div class="seg" id="seg" role="tablist" aria-label="조절할 항목">
           <button role="tab" data-k="size" aria-selected="true">크기</button>
           <button role="tab" data-k="rot" aria-selected="false">각도</button>
@@ -294,6 +313,7 @@ dialog img{display:block;width:100%;max-height:52vh;object-fit:contain;border-ra
         <label class="adj" data-k="ty" for="ty" hidden><span class="vh">좌우로 돌리기</span><input type="range" id="ty" min="-50" max="50" step="1"><output id="tyV"></output></label>
         <label class="adj" data-k="tp" for="tp" hidden><span class="vh">뒤로 눕히기</span><input type="range" id="tp" min="-20" max="55" step="1"><output id="tpV"></output></label>
         <label class="adj" data-k="lum" for="lum" hidden><span class="vh">밝기</span><input type="range" id="lum" min="-40" max="40" step="1"><output id="lumV"></output></label>
+        </div>
         <div class="acts">
           <button class="act" id="dup"><svg class="i"><use href="#i-dup"/></svg>복제</button>
           <button class="act" id="front"><svg class="i"><use href="#i-front"/></svg>맨 앞으로</button>
@@ -546,8 +566,18 @@ function ui(){fitUi();
  $('#buy').hidden=!pp;
  if(pp){$('#buyImg').style.backgroundImage='url("'+(pp.cols?pp.cols[colOf(s)].image:pp.img)+'")';$('#buyName').textContent=label(pp,colOf(s));$('#buyPrice').innerHTML=pp.price!=null?won(pp.price):'<span class="tbd">가격 확인 중</span>';buyLink($('#buyBtn'),pp)}
  colorUi(s,pp);
- syncSl();$('#undo').disabled=hist.length<2;
+ syncSl();$('#undo').disabled=$('#undo2').disabled=hist.length<2;
+ const ed=!!s&&!document.body.classList.contains('editing');document.body.classList.toggle('editing',!!s);
+ $('#dockName').textContent=s?(pp?label(pp,colOf(s)):s.n||''):'';
+ if(ed)requestAnimationFrame(keepVisible);
 }
+// 휴대폰에서 조절 바가 열릴 때, 고른 쿠션이 바에 가려지면 화면을 살짝 올려요
+const mobile=()=>!matchMedia('(min-width:1000px)').matches;
+function keepVisible(){const s=get(sel);if(!s||!mobile())return;const r=cv.getBoundingClientRect(),dh=$('#dock').offsetHeight||170;
+ const h=hOf(s,s.w*W),y=r.top+s.y*H+h/2+24,lim=innerHeight-dh-16,top=r.top+s.y*H-h/2-24;
+ if(y>lim)scrollBy({top:Math.min(y-lim,Math.max(0,top-60)),behavior:'smooth'})}
+$('#done').addEventListener('click',()=>{sel=null;render();ui()});
+$('#undo2').addEventListener('click',()=>undo());
 function syncSl(){const s=get(sel);if(!s)return;const d=Math.round(s.rot*180/Math.PI);$('#size').value=s.w*100;$('#sizeV').textContent=Math.round(s.w*100)+'%';$('#rot').value=((d%360)+540)%360-180;$('#rotV').textContent=$('#rot').value+'°';$('#lum').value=s.b||0;$('#lumV').textContent=(s.b>0?'+':'')+(s.b||0);$('#ty').value=s.ty||0;$('#tyV').textContent=(s.ty||0)+'°';$('#tp').value=s.tp||0;$('#tpV').textContent=(s.tp||0)+'°';['size','rot','ty','tp','lum'].forEach(k=>{const e=$('#'+k);e.style.setProperty('--p',(e.value-e.min)/(e.max-e.min)*100+'%')})}
 // 조절 항목 고르기 (사진 앱처럼)
 $('#seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;$('#seg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('.adj').forEach(r=>r.hidden=r.dataset.k!==k)});
