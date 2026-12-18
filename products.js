@@ -339,13 +339,6 @@ window.PRODUCTS = [
     "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2681084"
   },
   {
-    "name": "솜포함 베베 바디필로우 110x35",
-    "tags": "아이보리 바디필로우 롱",
-    "image": "images/cs-2668698.webp",
-    "price": 29900,
-    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2668698"
-  },
-  {
     "name": "올데이 니트 극세사 쿠션 방석 커버",
     "tags": "브라운 아이보리 베이지",
     "image": "images/cs-2679736.webp",
@@ -759,43 +752,6 @@ window.PRODUCTS = [
       {
         "name": "블루",
         "image": "images/colors/cs-2674125-c05.webp"
-      }
-    ]
-  },
-  {
-    "name": "촘촘 뮤트 누비 바디필로우 3mm 110x35",
-    "tags": "인디핑크 아이보리 그레이지 민트 연브라운 브라운 그레이",
-    "image": "images/cs-2674159.webp",
-    "price": 29800,
-    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2674159",
-    "colors": [
-      {
-        "name": "인디핑크",
-        "image": "images/cs-2674159.webp"
-      },
-      {
-        "name": "아이보리",
-        "image": "images/colors/cs-2674159-c01.webp"
-      },
-      {
-        "name": "그레이지",
-        "image": "images/colors/cs-2674159-c02.webp"
-      },
-      {
-        "name": "민트",
-        "image": "images/colors/cs-2674159-c04.webp"
-      },
-      {
-        "name": "연브라운",
-        "image": "images/colors/cs-2674159-c05.webp"
-      },
-      {
-        "name": "브라운",
-        "image": "images/colors/cs-2674159-c06.webp"
-      },
-      {
-        "name": "그레이",
-        "image": "images/colors/cs-2674159-c07.webp"
       }
     ]
   },
@@ -1358,13 +1314,6 @@ window.PRODUCTS = [
     "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2685247"
   },
   {
-    "name": "듀라론 파워냉감 바디필로우",
-    "tags": "스노우 다이아",
-    "image": "images/cs-2685238.webp",
-    "price": 29900,
-    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2685238"
-  },
-  {
     "name": "행운의 해바라기 커버",
     "tags": "화이트 옐로우",
     "image": "images/cs-2684616.webp",
@@ -1800,13 +1749,6 @@ window.PRODUCTS = [
     "image": "images/cs-2683912.webp",
     "price": 18900,
     "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2683912"
-  },
-  {
-    "name": "솜포함 빈티지 플라워 바디필로우 7종",
-    "tags": "아일릿-화이트 아일릿-핑크 베일리 쉐리 로엠 멜리아 파티",
-    "image": "images/cs-2683195.webp",
-    "price": 31500,
-    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2683195"
   },
   {
     "name": "빈티지 플라워 시리즈 7종",
