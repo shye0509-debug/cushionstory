@@ -36,13 +36,13 @@ window.PRODUCTS = [
   {
     "name": "무스 부클레 쿠션 방석 커버",
     "tags": "부클 뽀글이 차콜 그레이 회색 블랙 매트차콜 스노우화이트 솔트그레이 딥와인 패미닌그린",
-    "image": "images/cushion-07.webp",
+    "image": "images/colors/cs-2681151-c03.webp",
     "price": 26900,
     "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2681151",
     "colors": [
       {
         "name": "매트차콜",
-        "image": "images/cushion-07.webp"
+        "image": "images/colors/cs-2681151-c03.webp"
       },
       {
         "name": "스노우화이트",
