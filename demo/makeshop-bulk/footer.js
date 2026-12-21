@@ -58,8 +58,14 @@
       s.selectedIndex=i;
       if(it.win.jQuery)it.win.jQuery(s).trigger('change');else s.dispatchEvent(new Event('change',{bubbles:true}));
     }
-    async function after(it){
-      for(var t=0;t<10;t++){await wait(150);if(lines(it)>it.base)break}
+    function sig(it){return selects(it).map(function(x){return x.selectedIndex+':'+x.options.length}).join(',')}
+    async function after(it,before){
+      for(var t=0;t<30;t++){
+        await wait(50);
+        if(lines(it)>it.base)return;
+        var now=sig(it);
+        if(now!==before&&selects(it).every(function(x){return x.selectedIndex>0||x.options.length>1})){await wait(40);return}
+      }
     }
     function setQty(it){
       var a=it.doc.querySelectorAll('input[name="amount[]"]');var inp=a[a.length-1];
@@ -76,10 +82,11 @@
         var opts=[].slice.call(s.options).map(function(o,i){return {o:o,i:i}}).filter(function(x){return x.i>0&&!soldOut(x.o)});
         var c=it.color&&opts.find(function(x){return norm(x.o.text)===norm(it.color)});
         if(!c&&it.color&&norm(it.color).length>1)c=opts.find(function(x){return norm(x.o.text).indexOf(norm(it.color))>-1});
+        var before=sig(it);
         if(c){pick(it,s,c.i)}
         else if(opts.length===1){pick(it,s,opts[0].i)}
         else{it.state=opts.length?'choose':'soldout';return}
-        await after(it);
+        await after(it,before);
       }
     }
 
@@ -122,9 +129,18 @@
       if(it.fr)it.fr.remove();
       var fr=document.createElement('iframe');fr.title='옵션 불러오기';fr.tabIndex=-1;
       it.fr=fr;frames.appendChild(fr);
-      var timer=setTimeout(function(){if(it.state==='loading'){it.state='error';draw();done()}},25000);
-      fr.onload=async function(){
-        fr.onload=null;clearTimeout(timer);
+      var t0=Date.now(),ran=false;
+      function ready(){
+        try{
+          var d=fr.contentDocument,w=fr.contentWindow;
+          if(!d||!w||d.location.href.indexOf('branduid='+it.id)<0||d.readyState==='loading')return false;
+          if(d.readyState==='complete')return true;
+          var f=d.forms.form1;if(!f||!w.jQuery||typeof w.send_multi!=='function')return false;
+          return [].slice.call(f.querySelectorAll('select[name="optionlist[]"]')).some(function(x){return x.offsetParent});
+        }catch(e){return false}
+      }
+      async function go(){
+        if(ran)return;ran=true;
         try{
           it.win=fr.contentWindow;it.doc=fr.contentDocument;
           it.win.alert=function(){};it.win.confirm=function(){return false};
@@ -134,16 +150,22 @@
             var r={status:false,message:''};try{r=JSON.parse(x.responseText)}catch(e){r.status=/"status"\s*:\s*true/.test(x.responseText)}it.res=r});
             return sd.apply(this,arguments)};
           if(!it.doc.forms.form1)throw 0;
+          try{it.win.stop()}catch(e){}
           var meta=function(p){var m=it.doc.querySelector('meta[property="'+p+'"]');return m?m.content:''};
           var tt=(it.doc.title||'').trim();if(/^\[.*\]$/.test(tt))tt=tt.slice(1,-1);
           it.name=it.name||tt.replace(/^\s*\[[^\]]*\]\s*/,'').trim();
           it.img=it.img||meta('og:image');
           it.base=lines(it);
-          await wait(300);
           await settle(it);
         }catch(e){it.state='error'}
         draw();done();
-      };
+      }
+      (function poll(){
+        if(ran)return;
+        if(ready())return go();
+        if(Date.now()-t0>25000){ran=true;it.state='error';draw();done();return}
+        setTimeout(poll,120);
+      })();
       fr.src=DETAIL+it.id;
       });
     }
@@ -153,7 +175,7 @@
       var it=list[sel.dataset.k];
       var s=selects(it).find(function(x){return x.selectedIndex<=0});if(!s)return;
       it.state='loading';
-      try{pick(it,s,+sel.value);draw();await after(it);await settle(it)}catch(err){it.state='error'}
+      try{var before=sig(it);pick(it,s,+sel.value);draw();await after(it,before);await settle(it)}catch(err){it.state='error'}
       draw();
     });
     ul.addEventListener('click',function(e){
@@ -183,7 +205,7 @@
     draw();
     var q=list.slice();
     function next(){var it=q.shift();if(it)load(it).then(next)}
-    next();next();
+    next();next();next();
   }
 
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
