@@ -634,13 +634,13 @@ window.PRODUCTS = [
   {
     "name": "도톰따듯 슬로우 체크 커버",
     "tags": "레드 빨강 체크 브릭레드 블루브라운",
-    "image": "images/cushion-04.webp",
+    "image": "images/colors/cs-2673472-c01.webp",
     "price": 14900,
     "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2673472",
     "colors": [
       {
         "name": "브릭레드",
-        "image": "images/cushion-04.webp"
+        "image": "images/colors/cs-2673472-c01.webp"
       },
       {
         "name": "블루브라운",
