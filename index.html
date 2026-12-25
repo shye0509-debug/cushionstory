@@ -447,13 +447,40 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 
 // ---- 자연스럽게: 그림자 + 사진 빛에 맞춘 밝기/색감 ----
 let NAT=true;
-const shCache=new WeakMap();
-function shadowOf(im){ // 실루엣을 작게 그렸다가 크게 늘리면 부드러운 그림자가 돼요 (사파리에서도 동작)
- let c=shCache.get(im);if(c)return c;
- const P=.25; // 가장자리가 잘려 네모난 그림자가 생기지 않게 투명 여백을 둬요
- const mk=n=>{const k=n/Math.max(im.width,im.height),iw=Math.max(2,Math.round(im.width*k)),ih=Math.max(2,Math.round(im.height*k)),t=document.createElement('canvas');t.width=Math.round(iw*(1+2*P));t.height=Math.round(ih*(1+2*P));const q=t.getContext('2d');q.drawImage(im,(t.width-iw)/2,(t.height-ih)/2,iw,ih);q.globalCompositeOperation='source-in';q.fillStyle='#000';q.fillRect(0,0,t.width,t.height);return t};
- c={soft:mk(14),near:mk(40)};shCache.set(im,c);return c;
+// 빛이 들어오는 쪽(-1 왼쪽 ~ 1 오른쪽): 사진에서 가장 밝은 곳들이 어느 쪽에 몰려 있는지로 봐요
+function lightDir(){
+ if(!lightMap)return -.4;if(lightMap.dir!=null)return lightMap.dir;
+ const {w,h,d}=lightMap,L=[];for(let i=0;i<d.length;i+=4)L.push(.299*d[i]+.587*d[i+1]+.114*d[i+2]);
+ const cut=L.slice().sort((a,b)=>b-a)[Math.floor(L.length*.12)];let sx=0,n=0;L.forEach((v,i)=>{if(v>=cut){sx+=(i%w)/(w-1);n++}});
+ const c=(sx/n-.5)*3.2;return lightMap.dir=clamp(Math.abs(c)<.25?(c<0?-.25:.25):c,-1,1);
 }
+const mkC=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c};
+// 흐리게: 같은 그림을 조금씩 옮겨 겹쳐 그려요 (사파리에는 캔버스 흐림 기능이 없어서)
+function blurC(src,r,n=18){const o=mkC(src.width,src.height),q=o.getContext('2d');q.globalCompositeOperation='lighter';q.globalAlpha=1/n;
+ for(let i=0;i<n;i++){const a=i*2.39996,d=r*Math.sqrt((i+.5)/n)*1.5;q.drawImage(src,Math.cos(a)*d,Math.sin(a)*d)}return o}
+// 쿠션 그림자 한 장: 등받이에 지는 그림자(빛 반대쪽) + 방석 위에 퍼지는 그늘 + 맞닿은 자리의 진한 선
+function makeShadow(sp,rot,dir){
+ const K=Math.min(1,120/sp.w),P=.45*sp.w,co=Math.abs(Math.cos(rot)),si=Math.abs(Math.sin(rot)),bwid=sp.vw*co+sp.vh*si,bhei=sp.vh*co+sp.vw*si;
+ const cw=(bwid+2*P)*K,ch=(bhei+2*P)*K,sil=mkC(cw,ch),q=sil.getContext('2d');
+ q.translate(cw/2,ch/2);q.scale(K,K);q.rotate(rot);q.drawImage(sp.c,-sp.c.width/2,-sp.c.height/2-sp.vc);
+ q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='source-in';q.fillStyle='#000';q.fillRect(0,0,cw,ch);
+ const w=sp.w*K,hh=bhei*K,out=mkC(cw,ch),o=out.getContext('2d');
+ // 기준선: 쿠션 아래 변. 기울어져 있어도 그림자가 아래 변을 따라가요
+ const ba=rot+sp.ba,bx=cw/2+(Math.cos(rot)*sp.bx-Math.sin(rot)*(sp.by-sp.vc))*K,by=ch/2+(Math.sin(rot)*sp.bx+Math.cos(rot)*(sp.by-sp.vc))*K,nx=-Math.sin(ba),ny=Math.cos(ba),L=sp.vh*K;
+ const fade=(c,a)=>{const g=c.getContext('2d'),gr=g.createLinearGradient(bx-nx*L,by-ny*L,bx,by);a.forEach(([p,v])=>gr.addColorStop(p,'rgba(0,0,0,'+v+')'));g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='destination-in';g.fillStyle=gr;g.fillRect(0,0,c.width,c.height);return c};
+ const flat=clamp((sp.tp-25)/30,0,1); // 많이 눕히면 등받이 그림자는 줄고 바닥 그늘이 넓어져요
+ o.globalAlpha=.5*(1-.5*flat);o.drawImage(fade(blurC(sil,w*.055),[[0,0],[.12,.12],[.55,.75],[1,1]]),-dir*w*.085,hh*.012);
+ o.globalAlpha=.34;o.drawImage(fade(blurC(sil,w*.022),[[0,0],[.3,.25],[1,1]]),-dir*w*.03,hh*.006);
+ o.globalAlpha=1;o.save();o.translate(bx-dir*w*.05,by-hh*.02);o.rotate(ba);o.scale(1,.14+.08*flat);const R=bwid*K*.6,eg=o.createRadialGradient(0,0,R*.25,0,0,R);eg.addColorStop(0,'rgba(0,0,0,.72)');eg.addColorStop(.6,'rgba(0,0,0,.36)');eg.addColorStop(1,'rgba(0,0,0,0)');o.fillStyle=eg;o.beginPath();o.arc(0,0,R,0,7);o.fill();o.restore();
+ o.globalAlpha=.9;o.drawImage(fade(blurC(sil,w*.013,12),[[0,0],[.8,0],[.93,1],[1,1]]),-dir*w*.006,w*.016);
+ // 그림자 색: 새까맣지 않게 그 방의 색을 살짝
+ const A=lightMap&&lightMap.all||[.5,.45,.4];o.globalAlpha=1;o.globalCompositeOperation='source-in';o.fillStyle='rgb('+A.map(v=>Math.round(v*46))+')';o.fillRect(0,0,cw,ch);
+ return {c:out,w:cw/K,h:ch/K};
+}
+// 가장자리를 살짝 어둡게 (볼록한 솜 느낌 + 누끼 테두리의 흰 선 감추기). 상품 사진마다 한 번만 만들어요
+const edCache=new WeakMap();
+function edgeOf(im){let c=edCache.get(im);if(c)return c;const k=160/Math.max(im.width,im.height),w=im.width*k,h=im.height*k,m=mkC(w+24,h+24),q=m.getContext('2d');q.drawImage(im,12,12,w,h);
+ const b=blurC(m,7);c=mkC(w,h);const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,c.width,c.height);g.globalCompositeOperation='destination-out';g.drawImage(b,-12,-12);g.drawImage(b,-12,-12);edCache.set(im,c);return c}
 let lightBg=null,lightMap=null;
 function light(it){ // 쿠션 자리 주변의 밝기와 색, 좌우 밝기 차이
  if(lightBg!==bg){lightBg=bg;const t=document.createElement('canvas');t.width=64;t.height=Math.max(8,Math.round(64*bh()/bw()));const q=t.getContext('2d');q.drawImage(bg,0,0,t.width,t.height);try{lightMap={w:t.width,h:t.height,d:q.getImageData(0,0,t.width,t.height).data}}catch(e){lightMap=null}}
@@ -473,19 +500,19 @@ function tinted(im,it){
  const q=tc.getContext('2d');q.globalCompositeOperation='source-over';q.globalAlpha=1;q.clearRect(0,0,tc.width,tc.height);q.drawImage(im,0,0);
  let k=ub,m=[1,1,1];
  if(lt){
-  k*=clamp(.6+.75*lt.l,.68,1.04);                      // 어두운 방이면 쿠션도 어둡게
+  k*=clamp(.52+.86*lt.l,.58,1.04);                      // 어두운 방이면 쿠션도 어둡게
   const av=(lt.c[0]+lt.c[1]+lt.c[2])/3||1;m=lt.c.map(v=>1+.35*(v/av-1)); // 방 조명 색(노란 조명 등)을 살짝
  }
  const f=m.map(v=>v*k),mx=Math.max(...f);
  if(Math.min(...f)<.999){const col=f.map(v=>Math.round(clamp(v/Math.max(1,mx),0,1)*255));q.globalCompositeOperation='multiply';q.fillStyle='rgb('+col+')';q.fillRect(0,0,tc.width,tc.height)}
  if(mx>1.001){q.globalCompositeOperation='lighter';q.globalAlpha=clamp(mx-1,0,1);q.drawImage(tc,0,0);q.globalAlpha=1}
- if(lt&&Math.abs(lt.lr)>.02){ // 빛이 들어오는 쪽은 밝게, 반대쪽은 살짝 어둡게
-  const s=clamp(lt.lr*1.6,-.35,.35),gr=q.createLinearGradient(0,0,tc.width,0);
-  gr.addColorStop(0,'rgba(0,0,0,'+Math.max(0,s)+')');gr.addColorStop(1,'rgba(0,0,0,'+Math.max(0,-s)+')');
-  q.globalCompositeOperation='source-atop';q.fillStyle=gr;q.fillRect(0,0,tc.width,tc.height);
+ if(lt){ // 빛이 들어오는 쪽은 밝게, 반대쪽은 그늘지게 + 아래쪽은 방석에 가까워 어둡게
+  const d=lightDir(),s=.1+.2*Math.abs(d),W=tc.width,H=tc.height,a=d<0?0:W;
+  q.globalCompositeOperation='source-atop';
+  let gr=q.createLinearGradient(a,0,W-a,H*.35);gr.addColorStop(0,'rgba(255,250,240,'+s*.32+')');gr.addColorStop(.42,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(20,12,6,'+s+')');q.fillStyle=gr;q.fillRect(0,0,W,H);
+  gr=q.createLinearGradient(0,0,0,H);gr.addColorStop(.5,'rgba(20,12,6,0)');gr.addColorStop(.86,'rgba(20,12,6,.15)');gr.addColorStop(1,'rgba(20,12,6,.42)');q.fillStyle=gr;q.fillRect(0,0,W,H);
+  q.globalAlpha=.5;q.drawImage(edgeOf(im),0,0,W,H);q.globalAlpha=1;
  }
- // 위쪽은 조금 밝고 아래쪽은 그늘지게 (쿠션이 볼록한 느낌)
- if(lt){const gv=q.createLinearGradient(0,0,0,tc.height);gv.addColorStop(0,'rgba(255,255,255,.05)');gv.addColorStop(.55,'rgba(0,0,0,0)');gv.addColorStop(1,'rgba(0,0,0,.16)');q.globalCompositeOperation='source-atop';q.fillStyle=gv;q.fillRect(0,0,tc.width,tc.height)}
  q.globalCompositeOperation='destination-in';q.drawImage(im,0,0); // 투명 부분은 그대로
  q.globalCompositeOperation='source-over';
  return tc;
@@ -515,30 +542,40 @@ function drawWarp(g,src,w,h,ty,tp,N=10){
   tri(g,src,s00,s10,s11,pt[j][i],pt[j][i+1],pt[j+1][i+1]);tri(g,src,s00,s11,s01,pt[j][i],pt[j+1][i+1],pt[j+1][i]);
  }
 }
-// 기울였을 때 보이는 너비·높이 비율 (그림자 크기 맞추기용)
-function tiltBox(it){if(!it.ty&&!it.tp)return{x:1,y:1};const P=proj(1,1,it.ty||0,it.tp||0),c=[P(0,0),P(1,0),P(0,1),P(1,1)];
- return{x:Math.max(...c.map(p=>p[0]))-Math.min(...c.map(p=>p[0])),y:Math.max(...c.map(p=>p[1]))-Math.min(...c.map(p=>p[1]))}}
-function drawItem(g,it,cw,ch){
- const w=it.w*cw,h=hOf(it,w),im=imgs[it.f],tb=tiltBox(it);
- g.save();g.translate(it.x*cw,it.y*ch);g.rotate(it.rot);
- if(NAT){
-  const sh=shadowOf(im);
-  g.save();g.imageSmoothingQuality='high';
-  // 그림자는 조각내지 않고 한 장으로 (조각 사이 이음선이 줄처럼 보이지 않게)
-  const sd=(c,sc,dy,a)=>{g.save();g.globalAlpha=a;g.translate(0,h*tb.y*dy);const sw=w*tb.x*sc*1.5,sh2=h*tb.y*sc*1.5;g.drawImage(c,-sw/2,-sh2/2,sw,sh2);g.restore()};
-  sd(sh.soft,1.06,.06,.34);  // 넓게 퍼지는 그림자
-  sd(sh.near,1.0,.025,.24);  // 바로 아래 붙는 그림자
-  g.restore();
- }
- g.save();g.translate(0,h*.44);g.scale(1,.22);const sg=g.createRadialGradient(0,0,0,0,0,w*tb.x*.56);sg.addColorStop(0,'rgba(0,0,0,'+(NAT?.32:.38)+')');sg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=sg;g.beginPath();g.arc(0,0,w*tb.x*.56,0,7);g.fill();g.restore();
- g.imageSmoothingQuality='high';
- drawWarp(g,tinted(im,it),w,h,it.ty||0,it.tp||0);
+// 쿠션을 기울인 모습 그대로 한 장 만들어 두고 다시 써요. 끌어 옮길 때 매번 새로 그리지 않아서 휴대폰에서도 부드러워요
+const spCache=new Map();
+function sprite(it,pw){
+ const im=imgs[it.f],w=Math.round(pw),h=w*im.height/im.width,ty=it.ty||0,tp=it.tp||0,P=proj(w,h,ty,tp),pts=[P(0,0),P(1,0),P(0,1),P(1,1)],xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+ const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),pad=4,mx=Math.max(-x0,x1)+pad,my=Math.max(-y0,y1)+pad;
+ const c=mkC(2*mx,2*my),g=c.getContext('2d');g.imageSmoothingQuality='high';g.translate(c.width/2,c.height/2);drawWarp(g,tinted(im,it),w,h,ty,tp);
+ if(NAT){ // 아래 끝은 푹신한 방석에 살짝 묻혀요
+  const gr=g.createLinearGradient(0,y1-h*.045,0,y1);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.95)');g.globalCompositeOperation='destination-out';g.fillStyle=gr;g.fillRect(-mx,y1-h*.045,2*mx,h*.045+pad)}
+ const b0=P(0,1),b1=P(1,1),bm=P(.5,1);
+ return {c,w,h,tp,bx:bm[0],by:bm[1],ba:Math.atan2(b1[1]-b0[1],b1[0]-b0[0]),vw:x1-x0,vh:y1-y0,vc:(y0+y1)/2};
+}
+function drawItem(g,it,cw,ch,keep){
+ const w=it.w*cw,q=keep?dpr:1,lt=NAT?light(it):null,dir=NAT?lightDir():0;
+ // 크기를 조절하는 동안에는 조금 큰 한 장을 만들어 두고 줄여 써요
+ const pw=keep?Math.min(1400,Math.ceil(Math.pow(1.12,Math.ceil(Math.log(w*q)/Math.log(1.12))))):w*q;
+ const key=keep&&[it.f,pw,it.ty,it.tp,it.b,NAT,lt&&Math.round(lt.l*25),bgNo()].join(),sk=keep&&key+'|'+Math.round(it.rot*60);
+ let e=keep&&spCache.get(it.id);if(!e||e.key!==key){e={key,sp:sprite(it,pw)};if(keep)spCache.set(it.id,e)}
+ if(NAT&&(!e.sh||e.sk!==sk)){e.sh=makeShadow(e.sp,it.rot,dir);e.sk=sk}
+ const k=w/e.sp.w,sp=e.sp;
+ g.save();g.translate(it.x*cw,it.y*ch);g.imageSmoothingQuality='high';
+ // 그림자는 기울인 쿠션의 실제 한가운데에 맞춰요
+ const cx=-Math.sin(it.rot)*sp.vc*k,cy=Math.cos(it.rot)*sp.vc*k;
+ if(e.sh)g.drawImage(e.sh.c,cx-e.sh.w*k/2,cy-e.sh.h*k/2,e.sh.w*k,e.sh.h*k);
+ g.rotate(it.rot);
+ if(!NAT){g.save();g.translate(0,sp.h*k*.44);g.scale(1,.22);const R=w*.56,sg=g.createRadialGradient(0,0,0,0,0,R);sg.addColorStop(0,'rgba(0,0,0,.38)');sg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=sg;g.beginPath();g.arc(0,0,R,0,7);g.fill();g.restore()}
+ g.drawImage(sp.c,-sp.c.width*k/2,-sp.c.height*k/2,sp.c.width*k,sp.c.height*k);
  g.restore();
 }
+let bgN=0,bgLast=null;const bgNo=()=>{if(bgLast!==bg){bgLast=bg;bgN++}return bgN};
 
 function render(){
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);ctx.drawImage(bg,0,0,W,H);
- items.forEach(it=>drawItem(ctx,it,W,H));
+ if(spCache.size>items.length)[...spCache.keys()].forEach(k=>{if(!get(k))spCache.delete(k)});
+ items.forEach(it=>drawItem(ctx,it,W,H,1));
  const s=get(sel);if(!s)return;
  const w=s.w*W,h=hOf(s,w);
  ctx.save();ctx.translate(s.x*W,s.y*H);ctx.rotate(s.rot);
@@ -608,11 +645,11 @@ function tip(t,busy){$('#tip').textContent=t;$('#tip').classList.toggle('busy',!
 // 처음 크기: 쿠션 긴 변이 사진 짧은 변의 19% 정도(소파 위 45cm 쿠션 기준)가 되게 맞춰요.
 // 가로/세로 사진, 해상도와 상관없이 비슷한 크기로 보여요.
 const FIT=.19;
-const DEF_TP=12,DEF_TY=8; // 새 쿠션은 정면보다 살짝 뒤로 눕고 옆으로 돌아간 모습으로 놓여요
+const DEF_TP=20,DEF_TY=10; // 새 쿠션은 등받이에 기대듯 뒤로 눕고 옆으로 살짝 돌아간 모습으로 놓여요
 const unit=()=>Math.min(bw(),bh())/bw();
 function startW(im){const ar=im.width/Math.max(im.width,im.height);return clamp(FIT*unit()*ar,.03,.9)}
 function add(f,n){const im=imgs[f],k=items.length%5,it={id:nid++,f,n,x:.38+k*.06,y:.55+(k%2)*.03,w:startW(im),rot:0,tp:DEF_TP,ty:k%2?-DEF_TY:DEF_TY};
- const s=sofaOf(bg);if(s){const p=freeSpot(s);Object.assign(it,onSofa(s,im,p))}
+ const s=sofaOf(bg);if(s)Object.assign(it,onSofa(s,im,freeSlot(s)));else it.ty=k%2?DEF_TY:-DEF_TY
  items.push(it);sel=it.id;render();commit();fitUi();stage.scrollIntoView({behavior:'smooth',block:'nearest'})}
 
 // ── 소파 자동 인식 ──
@@ -620,24 +657,29 @@ function add(f,n){const im=imgs[f],k=items.length%5,it={id:nid++,f,n,x:.38+k*.06
 const sofas=new Map();
 const sofaOf=im=>sofas.get(im)||null;
 // 쿠션 크기: 소파 폭의 23% 또는 소파 높이의 60% 중 작은 쪽 (3인용 소파 위 45cm 쿠션 비율)
-function sofaCw(s){const bwp=bw(),bhp=bh(),w=(s.x1-s.x0)*bwp,h=(s.bottom-s.top)*bhp;return Math.max(.12*Math.min(bwp,bhp),Math.min(.23*(s.box?s.box.w*bwp:w*1.15),.6*h))}
-// 쿠션 하나를 소파 위 x 위치(0~1)에 놓는 값: 등받이에 기대고 아래는 좌석에 닿게
-function onSofa(s,im,x){const top=s.kind==='bed'?s.top+(s.bottom-s.top)*.2:s.top; // 침대는 머리판 아래 베개 자리
- const cw=sofaCw(s),ar=im.width/Math.max(im.width,im.height),hp=cw*im.height/Math.max(im.width,im.height);
- const mid=(s.x0+s.x1)/2;
- return {x,y:clamp(top+(hp*SOFA_Y+(s.bottom-s.top)*bh()*.03)/bh(),0,1),w:clamp(cw*ar/bw(),.03,.9),rot:0,tp:DEF_TP,ty:x<mid-.01?DEF_TY:x>mid+.01?-DEF_TY:0}}
-const SOFA_Y=.42; // 쿠션 높이의 몇 % 아래가 중심인지 (등받이 윗선 기준)
-// n개를 놓을 자리: 등받이 양 끝에서 쿠션 반 개만큼 안쪽, 그 사이를 고르게
-function spots(s,n){const pad=sofaCw(s)*.62/bw(),a=s.x0+pad,b=s.x1-pad;if(n<=1||b<=a)return Array(n).fill((s.x0+s.x1)/2);
- if(n===2)return[a,b];return Array.from({length:n},(_,i)=>a+(b-a)*i/(n-1))}
-// 새 쿠션은 지금 놓인 쿠션들과 가장 먼 자리로
-function freeSpot(s){const cand=spots(s,Math.max(3,items.length+1)).concat(spots(s,2*items.length+3));let best=cand[0],bd=-1;
- cand.forEach(x=>{const d=items.length?Math.min(...items.map(i=>Math.abs(i.x-x))):Math.abs(x-(s.x0+s.x1)/2)<.01?1:0;if(d>bd+1e-6){bd=d;best=x}});return best}
-// 지금 있는 쿠션을 소파 위에 왼쪽부터 차례로 나란히
-function arrange(s){if(!s||!items.length)return;const xs=spots(s,items.length);
- items.slice().sort((a,b)=>a.x-b.x).forEach((it,i)=>Object.assign(it,onSofa(s,imgs[it.f],xs[i])))}
+function sofaCw(s){const bwp=bw(),bhp=bh(),w=(s.x1-s.x0)*bwp,h=(s.bottom-s.top)*bhp,full=s.box?s.box.w*bwp:w*1.15;
+ return s.kind==='bed'?.18*full:Math.max(.12*Math.min(bwp,bhp),Math.min(.225*full,.6*h))}
+// ── 저절로 자연스럽게 놓기 ──
+// 양 끝에 뒤 쿠션, 그 앞에 하나씩 겹쳐 기대게 놓아요. 쿠션마다 각도·크기·앞뒤가 조금씩 달라요.
+// 자리 하나 = [g 어느 쪽(-1 왼쪽, 1 오른쪽, 0 가운데), p 끝에서 쿠션 몇 개만큼 안쪽, 앞으로 나온 정도, 각도, 좌우 돌림, 눕힘, 크기]
+const SLOTS=[[-1,.6,0,-2,-12,19,1],[-1,1.24,1,-4,-5,24,.95],[1,.62,.2,2,12,21,.98],[1,1.28,1,4,6,25,.94],[-1,1.9,1.7,-3,-3,27,.92],[1,1.94,1.7,3,4,27,.93],[0,0,.4,2,0,20,.97],[0,.3,1.9,-3,-4,28,.92]];
+const BED=[[0,-.5,0,-2,-6,24,1],[0,.5,.15,3,6,24,.99],[0,.03,1,-3,-3,30,.92],[0,-1.3,.2,-4,-9,24,1],[0,1.32,.3,4,9,24,.98],[0,-.42,1.7,4,3,32,.9],[0,.5,1.8,-3,-4,32,.9],[0,0,2.4,2,0,34,.86]];
+const slotOf=(s,i)=>{const T=s.kind==='bed'?BED:SLOTS;return T[i%T.length]};
+function slotX(s,i){const [g,p]=slotOf(s,i),c=sofaCw(s)/bw(),mid=(s.x0+s.x1)/2,U=(s.x1-s.x0)/c;
+ if(!g)return clamp(mid+p*c,s.x0,s.x1);
+ // 폭이 좁은 소파면 간격을 줄이고, 의자처럼 아주 좁으면 가운데로 모아요
+ const e=Math.min(.56,U/2),q=e+(p-e)*Math.min(1,U/4.1);return g<0?s.x0+q*c:s.x1-q*c}
+// 쿠션 하나를 i번째 자리에: 아래 끝이 등받이 바로 앞 방석 위에 닿게
+function onSofa(s,im,i){const [,,f,r,ty,tp,k]=slotOf(s,i),cw=sofaCw(s)*k,mx=Math.max(im.width,im.height),wp=cw*im.width/mx,hp=cw*im.height/mx,h=s.bottom-s.top;
+ const seat=s.seat||s.top+h*(s.kind==='bed'?.34:.48),yb=seat+h*(s.kind==='bed'?.05:.038)*f,off=proj(wp,hp,ty,tp)(.5,1)[1];
+ return {x:clamp(slotX(s,i),0,1),y:clamp(yb-off*.975/bh(),0,1),w:clamp(wp/bw(),.03,.9),rot:r*Math.PI/180,tp,ty,slot:i}}
+// 새 쿠션은 비어 있는 첫 자리로. 이미 놓은 쿠션은 움직이지 않아요
+function freeSlot(s){const c=sofaCw(s)/bw(),n=SLOTS.length;for(let i=0;i<n;i++){const x=slotX(s,i);if(!items.some(t=>Math.abs(t.x-x)<c*.3))return i}return items.length%n}
+// 지금 있는 쿠션을 모두 다시 자연스럽게 (뒤에 있는 것부터 차례로)
+function arrange(s){if(!s||!items.length)return;items=items.map((it,i)=>[it.slot==null?99+i:it.slot,it]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]);
+ items.forEach((it,i)=>Object.assign(it,onSofa(s,imgs[it.f],i)))}
 function fitUi(){$('#fit').hidden=!(sofaOf(bg)&&items.length)}
-$('#fit').addEventListener('click',()=>{const s=sofaOf(bg);if(!s)return;arrange(s);render();commit();tip('소파 위에 나란히 놓았어요')});
+$('#fit').addEventListener('click',()=>{const s=sofaOf(bg);if(!s)return;arrange(s);render();commit();tip('소파에 자연스럽게 기대 놓았어요')});
 let sofaJob=0;
 function detectSofa(im){
  if(!window.findSofa)return tip('쿠션을 소파 위로 끌어다 놓아 보세요');
@@ -695,7 +737,7 @@ $('#size').addEventListener('input',e=>{const s=get(sel);if(!s)return;s.w=e.targ
 $('#rot').addEventListener('input',e=>{const s=get(sel);if(!s)return;s.rot=e.target.value*Math.PI/180;syncSl();render()});
 $('#lum').addEventListener('input',e=>{const s=get(sel);if(!s)return;s.b=+e.target.value;syncSl();render()});
 $('#ty').addEventListener('input',e=>{const s=get(sel);if(!s)return;s.ty=+e.target.value;syncSl();render()});
-$('#tp').addEventListener('input',e=>{const s=get(sel);if(!s)return;s.tp=+e.target.value;syncSl();render()});
+$('#tp').addEventListener('input',e=>{const s=get(sel);if(!s)return;const h=hOf(s,s.w*W),b=()=>proj(s.w*W,h,s.ty||0,s.tp||0)(.5,1)[1],y0=b();s.tp=+e.target.value;s.y=clamp(s.y+(y0-b())/H,0,1);syncSl();render()});
 ['size','rot','lum','ty','tp'].forEach(id=>$('#'+id).addEventListener('change',commit));
 $('#nat').addEventListener('change',e=>{NAT=e.target.checked;render()});
 
@@ -752,18 +794,19 @@ const LINK=(()=>{const q=(new URLSearchParams(location.search).get('id'))||(loca
  return q.split(',').slice(0,8).map(t=>{const m=t.trim().match(/^(\d+)(?:~(\d+))?$/);if(!m)return null;const i=PROD.findIndex(p=>bid(p)===m[1]);
   return i<0?{miss:1}:{i,c:PROD[i].cols?Math.min(+m[2]||0,PROD[i].cols.length-1):0}}).filter(Boolean)})();
 const LINKED=LINK.filter(d=>!d.miss);
-const DEMO=LINKED.length?LINKED.map((d,k,a)=>({...d,x:a.length<2?.5:.28+.46*k/(a.length-1),y:.565,ty:(k%2?-1:1)*DEF_TY})):[{i:1,c:0,x:.3,y:.565,ty:DEF_TY},{i:3,c:0,x:.71,y:.565,ty:-DEF_TY}].filter(d=>PROD[d.i]);
+// 처음 보이는 쿠션 (상품번호). 뒤에서부터 차례로 기대 놓아요
+const DEMO=LINKED.length?LINKED:['2679736','2669615','2670011'].map(b=>({i:PROD.findIndex(p=>bid(p)===b),c:0})).filter(d=>PROD[d.i]);
 if(LINK.length)tip(LINKED.length?(LINKED.length>1?'보내 준 쿠션 '+LINKED.length+'개를 올렸어요':label(PROD[LINKED[0].i],LINKED[0].c)+' 올렸어요')+' · 내 거실 사진으로 바꿔 보세요':'이 상품은 아직 대보기 준비 중이에요. 아래에서 다른 쿠션을 골라 보세요');
 function demo(){
  if(bg!==sample||items.length||!DEMO.length)return;let n=0;const out=[];
- DEMO.forEach((d,k)=>loadProd(d.i,d.c||0,key=>{out[k]={id:nid++,f:key,n:label(PROD[d.i],d.c||0),x:d.x,y:d.y,w:startW(imgs[key])*(LINKED.length>3?1:1.15),rot:0,tp:DEF_TP,ty:d.ty};
+ DEMO.forEach((d,k)=>loadProd(d.i,d.c||0,key=>{const s=sofaOf(bg)||roomSofa(ROOMS[0]);out[k]={id:nid++,f:key,n:label(PROD[d.i],d.c||0),...onSofa(s,imgs[key],k)};
   if(++n===DEMO.length&&bg===sample&&!items.length){items=out;sel=null;hist=[JSON.stringify(items)];render();ui()}}));
 }
 // 예시 거실 여러 장 (힉스필드로 만든 사진). 첫 번째가 처음 보이는 거실이에요.
 // y: 그 사진에서 소파 위 쿠션이 놓이는 높이(0~1). 거실을 바꾸면 쿠션도 그 높이로 옮겨요.
-// s: 그 사진의 소파 자리 [등받이 왼쪽 끝, 오른쪽 끝, 등받이 윗선, 소파 아래 끝, 소파 네모 폭] (sofa.js로 미리 계산)
-const ROOMS=[{n:'내추럴',f:'sample',y:.565,s:[.183,.802,.454,.788,.798]},{n:'노을',f:'sunset',y:.53,s:[.181,.847,.429,.838,.830]},{n:'저녁 조명',f:'moody',y:.5,s:[.183,.792,.434,.745,.741]},{n:'미드센추리',f:'midcentury',y:.55,s:[.195,.841,.461,.846,.798]},{n:'겨울 오후',f:'winter',y:.5,s:[.175,.781,.369,.788,.769]},{n:'침실',f:'bedroom',y:.52,s:[.224,.819,.376,.952,.783],bed:1}];
-const roomSofa=r=>({x0:r.s[0],x1:r.s[1],top:r.s[2],bottom:r.s[3],box:{w:r.s[4]},kind:r.bed?'bed':'couch'});
+// s: 그 사진의 소파 자리 [등받이 왼쪽 끝, 오른쪽 끝, 등받이 윗선, 소파 아래 끝, 소파 네모 폭, 쿠션이 닿는 방석 높이] (sofa.js로 미리 계산 + 방석 높이는 사진 보고 맞춤)
+const ROOMS=[{n:'내추럴',f:'sample',y:.565,s:[.183,.802,.454,.788,.798,.618]},{n:'노을',f:'sunset',y:.53,s:[.181,.847,.429,.838,.830,.627]},{n:'저녁 조명',f:'moody',y:.5,s:[.183,.792,.434,.745,.741,.575]},{n:'미드센추리',f:'midcentury',y:.55,s:[.195,.841,.461,.846,.798,.643]},{n:'겨울 오후',f:'winter',y:.5,s:[.175,.781,.369,.788,.769,.588]},{n:'침실',f:'bedroom',y:.52,s:[.224,.819,.376,.952,.783,.575],bed:1}];
+const roomSofa=r=>({x0:r.s[0],x1:r.s[1],top:r.s[2],bottom:r.s[3],seat:r.s[5],box:{w:r.s[4]},kind:r.bed?'bed':'couch'});
 const roomImg=[];
 function roomsUi(){$('#rooms').innerHTML=ROOMS.map((r,i)=>'<button data-r="'+i+'" aria-pressed="'+(!!roomImg[i]&&bg===roomImg[i])+'"><i class="rt" style="background-image:url(images/room-'+r.f+'-s.webp)"></i>'+r.n+'</button>').join('')+'<button class="my" id="myRoom"><i class="rt"><svg class="i"><use href="#i-cam"/></svg></i>우리 집</button>'}
 function setBg(im){const u0=unit();bg=im;const r=unit()/u0;if(items.length&&Math.abs(r-1)>.001){items.forEach(it=>it.w=clamp(it.w*r,.03,.9));commit()}layout();roomsUi()}
