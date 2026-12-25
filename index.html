@@ -117,6 +117,16 @@ input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;ba
 input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(var(--blue),var(--blue)) 0/var(--p) 100% no-repeat,var(--fill2)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-12px;border-radius:50%;background:#fff;box-shadow:0 .5px 4px rgba(0,0,0,.12),0 6px 13px rgba(0,0,0,.12)}
 input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radius:50%;background:#fff;box-shadow:0 .5px 4px rgba(0,0,0,.12),0 6px 13px rgba(0,0,0,.12)}
+.szr{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:0!important;margin-top:10px}
+.szr:empty{display:none}
+.szr button{min-height:36px;padding:0 14px;border:0;border-radius:999px;background:var(--fill);font-size:14px;font-weight:600}
+.szr button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.szr .vs{margin-left:auto;background:none;color:var(--blue);padding:0 4px}
+.szr small{flex-basis:100%;font-size:12px;line-height:1.35;color:var(--faint)}
+#cmpbar{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 20px);padding:10px 12px;border-radius:18px;text-align:center;font-size:12.5px;line-height:1.35;box-shadow:0 4px 18px rgba(0,0,0,.2)}
+#cmpbar div{display:flex;justify-content:center;gap:6px;margin-top:8px}
+#cmpbar button{min-height:36px;padding:0 13px;border:0;border-radius:999px;background:#1d1d1f;color:#fff;font-size:13.5px;font-weight:600;white-space:nowrap}
+#cmpbar button.x{background:rgba(0,0,0,.09);color:#1d1d1f}
 .acts{display:flex;gap:8px;flex-wrap:wrap}
 .act{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border:0;border-radius:999px;background:var(--fill);font-size:14px;font-weight:500;transition:background .2s,transform .2s var(--ease)}
 .act:hover{background:var(--fill2)}
@@ -292,7 +302,7 @@ ul.cart a[aria-disabled]{background:var(--fill);color:var(--faint);pointer-event
 
 <main class="wrap work">
   <div class="stagecol">
-    <div id="stage"><canvas id="cv" role="img" aria-label="거실 사진 위에 쿠션을 배치하는 화면"></canvas><span id="sampleTag" hidden></span><span id="tip">예시 거실이에요 · 쿠션을 눌러 옮겨 보세요</span><button class="glass" id="fit" hidden><svg class="i"><use href="#i-magic"/></svg>소파에 맞춰 놓기</button></div>
+    <div id="stage"><canvas id="cv" role="img" aria-label="거실 사진 위에 쿠션을 배치하는 화면"></canvas><span id="sampleTag" hidden></span><span id="tip">예시 거실이에요 · 쿠션을 눌러 옮겨 보세요</span><button class="glass" id="fit" hidden><svg class="i"><use href="#i-magic"/></svg>소파에 맞춰 놓기</button><div class="glass" id="cmpbar" role="status" hidden><span></span><div><button data-z="45">45cm로 할래요</button><button data-z="50">50cm로 할래요</button><button class="x">닫기</button></div></div></div>
     <div class="rooms" id="rooms" aria-label="예시 거실 고르기"></div>
     <p class="privacy"><svg class="i"><use href="#i-lock"/></svg>사진은 휴대폰 밖으로 나가지 않아요</p>
   </div>
@@ -314,6 +324,7 @@ ul.cart a[aria-disabled]{background:var(--fill);color:var(--faint);pointer-event
           <button role="tab" data-k="tp" aria-selected="false">눕히기</button>
           <button role="tab" data-k="lum" aria-selected="false">밝기</button>
         </div>
+        <div class="adj szr" data-k="size" id="szr"></div>
         <label class="adj" data-k="size" for="size"><span class="vh">크기</span><input type="range" id="size" min="3" max="90" step="0.5"><output id="sizeV"></output></label>
         <label class="adj" data-k="rot" for="rot" hidden><span class="vh">각도</span><input type="range" id="rot" min="-180" max="180" step="1"><output id="rotV"></output></label>
         <label class="adj" data-k="ty" for="ty" hidden><span class="vh">좌우로 돌리기</span><input type="range" id="ty" min="-50" max="50" step="1"><output id="tyV"></output></label>
@@ -390,6 +401,7 @@ ul.cart a[aria-disabled]{background:var(--fill);color:var(--faint);pointer-event
 </div></dialog>
 
 <script src="products.js"></script>
+<script src="sizes.js"></script>
 <script src="sofa.js"></script>
 <script>
 {
@@ -576,6 +588,7 @@ function render(){
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);ctx.drawImage(bg,0,0,W,H);
  if(spCache.size>items.length)[...spCache.keys()].forEach(k=>{if(!get(k))spCache.delete(k)});
  items.forEach(it=>drawItem(ctx,it,W,H,1));
+ if(cmp)items.forEach(it=>{const t=it.sz+'cm',y=it.y*H-hOf(it,it.w*W)*.5-10;ctx.font='700 14px '+getComputedStyle(document.body).fontFamily;ctx.textAlign='center';ctx.textBaseline='middle';const w=ctx.measureText(t).width+20;ctx.fillStyle='rgba(29,29,31,.86)';ctx.beginPath();ctx.roundRect(it.x*W-w/2,y-13,w,26,13);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(t,it.x*W,y+1)});
  const s=get(sel);if(!s)return;
  const w=s.w*W,h=hOf(s,w);
  ctx.save();ctx.translate(s.x*W,s.y*H);ctx.rotate(s.rot);
@@ -611,9 +624,23 @@ function colorUi(s,pp){
   loadProd(i,j,key=>{const it=get(sel);if(!it||prodOf(it)!==pp)return;
    const h0=hOf(it,it.w);it.f=key;it.n=label(pp,j);
    // 높이가 같도록 너비를 맞춰요 (사진 비율이 조금 달라도 크기가 튀지 않게)
-   const h1=hOf(it,it.w);if(h1>0)it.w=it.w*h0/h1;
+   const h1=hOf(it,it.w);if(h1>0)it.w=it.w*h0/h1;autoLean(it);
    render();commit();tip(pp.cols[j].name+'(으)로 바꿨어요')})};
 }
+// 사이즈: 그 상품이 실제로 파는 45·50만 버튼으로 보여요
+const sizeNote=()=>{const s=sofaOf(bg);return s&&s.kind==='bed'?'침대 사진이라 크기는 대략이에요':roomImg.includes(bg)?'보통 3인용 소파(폭 210cm) 기준이에요':'보통 3인용 소파(폭 210cm)로 본 대략 크기예요'};
+function sizeUi(s,pp){const a=szOf(pp),b=$('#szr');if(!s||!a){b.innerHTML='';return}
+ const two=a.includes(45)&&a.includes(50);
+ b.innerHTML=(two?[45,50].map(z=>'<button data-z="'+z+'" aria-pressed="'+(s.sz===z)+'">'+z+'cm</button>').join('')+'<button class="vs">45·50 나란히 보기</button>':'')+'<small>'+(two?'':'이 상품은 '+s.sz+'cm로 보여 드려요 · ')+sizeNote()+(two?' · 가격은 사이즈마다 달라요':'')+'</small>'}
+$('#szr').addEventListener('click',e=>{const b=e.target.closest('button'),s=get(sel);if(!b||!s)return;if(b.dataset.z){setSz(s,+b.dataset.z);render();commit()}else startCmp(s)});
+// 나란히 보기: 같은 쿠션 45cm와 50cm를 소파 가운데에 똑바로 놓아 견줘요. 닫으면 원래대로 돌아와요
+let cmp=null;
+function startCmp(s){const so=sofaOf(bg),w45=s.w*45/(s.sz||45),c=shotOf(imgs[s.f]),yb=so?(so.seat||so.top+(so.bottom-so.top)*(so.kind==='bed'?.34:.48)):s.y+baseY(s),mid=so?(so.x0+so.x1)/2:clamp(s.x,.25,.75);
+ const two=[45,50].map((z,i)=>{const it={...s,id:nid++,sz:z,w:w45*z/45,rot:-c.rot*Math.PI/180,ty:2*Math.round(-c.yaw/2),tp:18,m:1,x:mid+(i?1:-1)*w45*.64};it.y=yb+.006-baseY(it);return it});
+ cmp={items,id:s.id};items=two;sel=null;$('#cmpbar span').textContent=sizeNote();$('#cmpbar').hidden=false;render();ui();if(mobile())stage.scrollIntoView({behavior:'smooth',block:'center'})}
+function endCmp(z){if(!cmp)return;items=cmp.items;sel=cmp.id;cmp=null;$('#cmpbar').hidden=true;const s=get(sel);if(z&&s&&s.sz!==z){setSz(s,z);render();commit()}else{render();ui()}}
+$('#cmpbar').addEventListener('click',e=>{const b=e.target.closest('button');if(b)endCmp(+b.dataset.z||0)});
+document.addEventListener('click',e=>{if(cmp&&!e.target.closest('#cmpbar')&&e.target.closest('button,a'))endCmp()},true);
 function buyLink(a,p){if(p.link){a.href=p.link;a.removeAttribute('aria-disabled');a.textContent='구매하기'}else{a.removeAttribute('href');a.setAttribute('aria-disabled','true');a.textContent='링크 준비 중'}}
 function ui(){fitUi();{const n=placed().reduce((a,p)=>a+p.q,0);$('#buyCnt').textContent=n||'';$('#buyAll').disabled=!n}
  const s=get(sel);$('#selOn').hidden=!s;$('#selOff').hidden=!!s;
@@ -621,7 +648,7 @@ function ui(){fitUi();{const n=placed().reduce((a,p)=>a+p.q,0);$('#buyCnt').text
  $('#selName').textContent=s&&!pp?s.n||'':'';
  $('#buy').hidden=!pp;
  if(pp){$('#buyImg').style.backgroundImage='url("'+(pp.cols?pp.cols[colOf(s)].image:pp.img)+'")';$('#buyName').textContent=label(pp,colOf(s));$('#buyPrice').innerHTML=pp.price!=null?won(pp.price):'<span class="tbd">가격 확인 중</span>';buyLink($('#buyBtn'),pp)}
- colorUi(s,pp);
+ colorUi(s,pp);sizeUi(s,pp);
  syncSl();$('#undo').disabled=$('#undo2').disabled=hist.length<2;
  const ed=!!s&&!document.body.classList.contains('editing');document.body.classList.toggle('editing',!!s);
  $('#dockName').textContent=s?(pp?label(pp,colOf(s)):s.n||''):'';
@@ -645,39 +672,66 @@ function tip(t,busy){$('#tip').textContent=t;$('#tip').classList.toggle('busy',!
 // 처음 크기: 쿠션 긴 변이 사진 짧은 변의 19% 정도(소파 위 45cm 쿠션 기준)가 되게 맞춰요.
 // 가로/세로 사진, 해상도와 상관없이 비슷한 크기로 보여요.
 const FIT=.19;
-const DEF_TP=20,DEF_TY=10; // 새 쿠션은 등받이에 기대듯 뒤로 눕고 옆으로 살짝 돌아간 모습으로 놓여요
+const DEF_TP=20; // 새 쿠션은 등받이에 기대듯 뒤로 누워요 (좌우 기울기는 autoLean)
+// 사진이 얼마나 돌아가 찍혔는지 (누끼의 네 귀퉁이로 재요). rot: 기울어진 각도, yaw: 옆으로 틀어 찍힌 정도
+const shots=new WeakMap();
+function shotOf(im){let r=shots.get(im);if(r)return r;r={rot:0,yaw:0};shots.set(im,r);
+ try{const k=140/Math.max(im.width,im.height),w=Math.round(im.width*k),h=Math.round(im.height*k),c=mkC(w,h),q=c.getContext('2d');q.drawImage(im,0,0,w,h);const d=q.getImageData(0,0,w,h).data;
+  let n=0;const C=[[-1,-1],[1,-1],[-1,1],[1,1]].map(a=>({a,v:-9,x:0,y:0}));
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>90){n++;for(const p of C){const v=p.a[0]*x/w+p.a[1]*y/h;if(v>p.v){p.v=v;p.x=x;p.y=y}}}
+  if(n/(w*h)<.84)return r; // 동그란 쿠션·모양 쿠션은 귀퉁이가 없어서 그대로 둬요
+  const [tl,tr,bl,br]=C,D=180/Math.PI,ang=(p,q)=>Math.atan2(q.y-p.y,q.x-p.x)*D,up=(t,b)=>Math.atan2(t.x-b.x,b.y-t.y)*D,H=(ang(tl,tr)+ang(bl,br))/2,V=(up(tl,bl)+up(tr,br))/2;
+  if(Math.abs(H-V)<4)r.rot=clamp((H+V)/2,-6,6);
+  const t=Math.hypot(tl.x-bl.x,tl.y-bl.y)/Math.hypot(tr.x-br.x,tr.y-br.y);r.yaw=clamp(Math.asin(clamp(4.8*(1-t)/(1+t),-1,1))*D,-12,12);
+ }catch(e){}return r}
+// 소파 가운데보다 왼쪽에 놓이면 왼쪽으로, 오른쪽에 놓이면 오른쪽으로 기대요. 한가운데는 거의 똑바로.
+// it.m: 손으로 각도를 맞춘 쿠션 (그대로 둬요), it.v: 쿠션마다 조금씩 다른 정도
+function autoLean(it){if(it.m||!imgs[it.f])return it;const s=sofaOf(bg),m=s?(s.x0+s.x1)/2:.5,h=s?(s.x1-s.x0)/2:.38,u=clamp((it.x-m)/h/.4,-1,1),v=it.v||0,c=shotOf(imgs[it.f]);
+ it.rot=((6.5+v*1.8)*u-c.rot)*Math.PI/180;it.ty=2*Math.round(((9+v*3)*u-c.yaw)/2);return it}
+// 손으로 돌리기: 크기만 바꾸려다 살짝 돌아간 건 무시하고, 확실히 돌리면 그때부터 손으로 맞춘 각도로 봐요
+function turn(s,da){da=Math.atan2(Math.sin(da),Math.cos(da));if(st.free==null){if(s.m)st.free=0;else if(Math.abs(da)<.12)return st.rot;else{st.free=da>0?.12:-.12;s.m=1}}return st.rot+da-st.free}
+// ── 사이즈 ── sizes.js: 상품번호별로 쇼핑몰에서 파는 정사각(지름) 사이즈 cm
+const szOf=p=>p&&window.SIZES&&SIZES[bid(p)]||null;
+const defSz=p=>{const a=szOf(p);return a?a.includes(45)?45:a.includes(50)?50:a[0]:45};
+const baseY=it=>proj(it.w*W,hOf(it,it.w*W),it.ty||0,it.tp||0)(.5,1)[1]/H;
+// 사이즈 바꾸기: 바닥에 닿은 자리는 그대로 두고 실제 비율만큼 커지거나 작아져요
+function setSz(it,z){const b=it.y+baseY(it);it.w=clamp(it.w*z/(it.sz||45),.03,.9);it.sz=z;it.y=clamp(b-baseY(it),0,1)}
 const unit=()=>Math.min(bw(),bh())/bw();
 function startW(im){const ar=im.width/Math.max(im.width,im.height);return clamp(FIT*unit()*ar,.03,.9)}
-function add(f,n){const im=imgs[f],k=items.length%5,it={id:nid++,f,n,x:.38+k*.06,y:.55+(k%2)*.03,w:startW(im),rot:0,tp:DEF_TP,ty:k%2?-DEF_TY:DEF_TY};
- const s=sofaOf(bg);if(s)Object.assign(it,onSofa(s,im,freeSlot(s)));else it.ty=k%2?DEF_TY:-DEF_TY
+function add(f,n){const im=imgs[f],k=items.length%5,it={id:nid++,f,n,x:.38+k*.06,y:.55+(k%2)*.03,w:startW(im),rot:0,tp:DEF_TP,ty:0,v:[0,.7,-.5,.4,-.8][k]};it.sz=defSz(prodOf(it));it.w*=it.sz/45;
+ const s=sofaOf(bg);if(s)onSofa(s,it,freeSlot(s));else autoLean(it)
  items.push(it);sel=it.id;render();commit();fitUi();stage.scrollIntoView({behavior:'smooth',block:'nearest'})}
 
 // ── 소파 자동 인식 ──
 // 사진마다 찾은 소파 자리를 기억해요. 예시 거실은 미리 계산해 둔 값을 써요.
 const sofas=new Map();
 const sofaOf=im=>sofas.get(im)||null;
-// 쿠션 크기: 소파 폭의 23% 또는 소파 높이의 60% 중 작은 쪽 (3인용 소파 위 45cm 쿠션 비율)
-function sofaCw(s){const bwp=bw(),bhp=bh(),w=(s.x1-s.x0)*bwp,h=(s.bottom-s.top)*bhp,full=s.box?s.box.w*bwp:w*1.15;
- return s.kind==='bed'?.18*full:Math.max(.12*Math.min(bwp,bhp),Math.min(.225*full,.6*h))}
+// 쿠션 크기: 보통 3인용 소파 폭을 210cm로 보고(3인용은 보통 180~220cm) 실제 cm 비율로 맞춰요.
+// FULL: 45cm 커버에 솜을 채우면 조금 줄어들고(약 93%), 소파 앞쪽보다 살짝 뒤에 놓여 작게 보이는 것(약 95%)
+const SOFA_CM=210,FULL=.885;
+function sofaCw(s){const h=(s.bottom-s.top)*bh(),full=s.box?s.box.w*bw():(s.x1-s.x0)*bw()*1.15;
+ const px=s.kind==='bed'?full/221:full<h*2?Math.max(full/SOFA_CM,h/78):full/SOFA_CM; // 1~2인용처럼 폭이 좁으면 소파 높이(약 78cm)로 재요
+ return Math.max(.06*Math.min(bw(),bh()),45*FULL*px)}
 // ── 저절로 자연스럽게 놓기 ──
-// 양 끝에 뒤 쿠션, 그 앞에 하나씩 겹쳐 기대게 놓아요. 쿠션마다 각도·크기·앞뒤가 조금씩 달라요.
-// 자리 하나 = [g 어느 쪽(-1 왼쪽, 1 오른쪽, 0 가운데), p 끝에서 쿠션 몇 개만큼 안쪽, 앞으로 나온 정도, 각도, 좌우 돌림, 눕힘, 크기]
-const SLOTS=[[-1,.6,0,-2,-12,19,1],[-1,1.24,1,-4,-5,24,.95],[1,.62,.2,2,12,21,.98],[1,1.28,1,4,6,25,.94],[-1,1.9,1.7,-3,-3,27,.92],[1,1.94,1.7,3,4,27,.93],[0,0,.4,2,0,20,.97],[0,.3,1.9,-3,-4,28,.92]];
-const BED=[[0,-.5,0,-2,-6,24,1],[0,.5,.15,3,6,24,.99],[0,.03,1,-3,-3,30,.92],[0,-1.3,.2,-4,-9,24,1],[0,1.32,.3,4,9,24,.98],[0,-.42,1.7,4,3,32,.9],[0,.5,1.8,-3,-4,32,.9],[0,0,2.4,2,0,34,.86]];
+// 왼쪽 끝, 오른쪽 끝, 그 앞에 하나씩 번갈아 겹쳐 놓아요. 쿠션마다 기댄 정도와 앞뒤가 조금씩 달라요. (크기는 실제 사이즈 그대로)
+// 자리 하나 = [g 어느 쪽(-1 왼쪽, 1 오른쪽, 0 가운데), p 끝에서 쿠션 몇 개만큼 안쪽, 앞으로 나온 정도, v 기댄 정도(-1 덜 ~ 1 더), 눕힘]
+const SLOTS=[[-1,.6,0,-.4,19],[1,.62,.2,.3,21],[-1,1.26,1,.6,24],[1,1.3,1,-.6,25],[-1,1.95,1.7,0,27],[1,1.98,1.7,.4,27],[0,0,.4,0,20],[0,.3,1.9,.5,28]];
+const BED=[[0,-.5,0,0,24],[0,.5,.15,.4,24],[0,.03,1,0,30],[0,-1.3,.2,.6,24],[0,1.32,.3,-.2,24],[0,-.42,1.7,-.5,32],[0,.5,1.8,.3,32],[0,0,2.4,0,34]];
 const slotOf=(s,i)=>{const T=s.kind==='bed'?BED:SLOTS;return T[i%T.length]};
 function slotX(s,i){const [g,p]=slotOf(s,i),c=sofaCw(s)/bw(),mid=(s.x0+s.x1)/2,U=(s.x1-s.x0)/c;
  if(!g)return clamp(mid+p*c,s.x0,s.x1);
  // 폭이 좁은 소파면 간격을 줄이고, 의자처럼 아주 좁으면 가운데로 모아요
  const e=Math.min(.56,U/2),q=e+(p-e)*Math.min(1,U/4.1);return g<0?s.x0+q*c:s.x1-q*c}
 // 쿠션 하나를 i번째 자리에: 아래 끝이 등받이 바로 앞 방석 위에 닿게
-function onSofa(s,im,i){const [,,f,r,ty,tp,k]=slotOf(s,i),cw=sofaCw(s)*k,mx=Math.max(im.width,im.height),wp=cw*im.width/mx,hp=cw*im.height/mx,h=s.bottom-s.top;
- const seat=s.seat||s.top+h*(s.kind==='bed'?.34:.48),yb=seat+h*(s.kind==='bed'?.05:.038)*f,off=proj(wp,hp,ty,tp)(.5,1)[1];
- return {x:clamp(slotX(s,i),0,1),y:clamp(yb-off*.975/bh(),0,1),w:clamp(wp/bw(),.03,.9),rot:r*Math.PI/180,tp,ty,slot:i}}
+function onSofa(s,it,i){const im=imgs[it.f],[,,f,v,tp]=slotOf(s,i),cw=sofaCw(s)*(it.sz||45)/45,mx=Math.max(im.width,im.height),h=s.bottom-s.top;
+ const seat=s.seat||s.top+h*(s.kind==='bed'?.34:.48),yb=seat+h*(s.kind==='bed'?.05:.038)*f,wp=cw*im.width/mx,hp=cw*im.height/mx;
+ Object.assign(it,{x:clamp(slotX(s,i),0,1),w:clamp(wp/bw(),.03,.9),tp,v,slot:i,m:0});autoLean(it);
+ it.y=clamp(yb-proj(wp,hp,it.ty,tp)(.5,1)[1]*.975/bh(),0,1);return it}
 // 새 쿠션은 비어 있는 첫 자리로. 이미 놓은 쿠션은 움직이지 않아요
 function freeSlot(s){const c=sofaCw(s)/bw(),n=SLOTS.length;for(let i=0;i<n;i++){const x=slotX(s,i);if(!items.some(t=>Math.abs(t.x-x)<c*.3))return i}return items.length%n}
 // 지금 있는 쿠션을 모두 다시 자연스럽게 (뒤에 있는 것부터 차례로)
 function arrange(s){if(!s||!items.length)return;items=items.map((it,i)=>[it.slot==null?99+i:it.slot,it]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]);
- items.forEach((it,i)=>Object.assign(it,onSofa(s,imgs[it.f],i)))}
+ items.forEach((it,i)=>onSofa(s,it,i))}
 function fitUi(){$('#fit').hidden=!(sofaOf(bg)&&items.length)}
 $('#fit').addEventListener('click',()=>{const s=sofaOf(bg);if(!s)return;arrange(s);render();commit();tip('소파에 자연스럽게 기대 놓았어요')});
 let sofaJob=0;
@@ -700,6 +754,7 @@ function pinchStart(){
 // 휴대폰: 쿠션(또는 선택 표시의 ×·크기 버튼)을 잡았을 때만 화면 스크롤을 막아요.
 // 빈 곳을 쓸면 보통 페이지처럼 위아래로 스크롤돼요.
 function onItem(p){
+ if(cmp)return false;
  const s=get(sel);
  if(s){const w=s.w*W,h=hOf(s,w),l=local(s,p);if(Math.hypot(l.x-(w/2+8),l.y-(h/2+8))<30||Math.hypot(l.x+(w/2+8),l.y+(h/2+8))<26)return true}
  return items.some(it=>{const w=it.w*W,h=hOf(it,w),l=local(it,p);return Math.abs(l.x)<=w/2+8&&Math.abs(l.y)<=h/2+8});
@@ -709,6 +764,7 @@ cv.addEventListener('touchstart',e=>{
 },{passive:false});
 cv.addEventListener('touchmove',e=>{if(mode)e.preventDefault()},{passive:false});
 cv.addEventListener('pointerdown',e=>{
+ if(cmp)return;
  const p=pt(e);ptrs.set(e.pointerId,p);cv.setPointerCapture(e.pointerId);
  if(ptrs.size===2){if(mode==='mv'&&moved)commit();pinchStart();return}
  if(ptrs.size>2)return;
@@ -724,19 +780,19 @@ cv.addEventListener('pointermove',e=>{
  if(!ptrs.has(e.pointerId))return;const p=pt(e);ptrs.set(e.pointerId,p);
  const s=get(sel);if(!mode||!s)return;
  if(mode==='pinch'){if(ptrs.size<2)return;const[a,b]=[...ptrs.values()];
-  s.w=clamp(st.w*Math.hypot(b.x-a.x,b.y-a.y)/st.d,.03,.9);s.rot=st.rot+Math.atan2(b.y-a.y,b.x-a.x)-st.a;
+  s.w=clamp(st.w*Math.hypot(b.x-a.x,b.y-a.y)/st.d,.03,.9);s.rot=turn(s,Math.atan2(b.y-a.y,b.x-a.x)-st.a);
   s.x=clamp(st.x+((a.x+b.x)/2-st.mx)/W,0,1);s.y=clamp(st.y+((a.y+b.y)/2-st.my)/H,0,1);syncSl()}
- else if(mode==='mv'){s.x=clamp((p.x-st.dx)/W,0,1);s.y=clamp((p.y-st.dy)/H,0,1)}
- else{const d=Math.hypot(p.x-s.x*W,p.y-s.y*H);s.w=clamp(st.w*d/st.d,.03,.9);s.rot=st.rot+Math.atan2(p.y-s.y*H,p.x-s.x*W)-st.a;syncSl()}
+ else if(mode==='mv'){s.x=clamp((p.x-st.dx)/W,0,1);s.y=clamp((p.y-st.dy)/H,0,1);autoLean(s)}
+ else{const d=Math.hypot(p.x-s.x*W,p.y-s.y*H);s.w=clamp(st.w*d/st.d,.03,.9);s.rot=turn(s,Math.atan2(p.y-s.y*H,p.x-s.x*W)-st.a);syncSl()}
  moved=true;render();
 });
 const up=e=>{ptrs.delete(e.pointerId);if(mode&&moved)commit();if(mode==='pinch'||ptrs.size===0){mode=null;moved=false}};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 
 $('#size').addEventListener('input',e=>{const s=get(sel);if(!s)return;s.w=e.target.value/100;syncSl();render()});
-$('#rot').addEventListener('input',e=>{const s=get(sel);if(!s)return;s.rot=e.target.value*Math.PI/180;syncSl();render()});
+$('#rot').addEventListener('input',e=>{const s=get(sel);if(!s)return;s.rot=e.target.value*Math.PI/180;s.m=1;syncSl();render()});
 $('#lum').addEventListener('input',e=>{const s=get(sel);if(!s)return;s.b=+e.target.value;syncSl();render()});
-$('#ty').addEventListener('input',e=>{const s=get(sel);if(!s)return;s.ty=+e.target.value;syncSl();render()});
+$('#ty').addEventListener('input',e=>{const s=get(sel);if(!s)return;s.ty=+e.target.value;s.m=1;syncSl();render()});
 $('#tp').addEventListener('input',e=>{const s=get(sel);if(!s)return;const h=hOf(s,s.w*W),b=()=>proj(s.w*W,h,s.ty||0,s.tp||0)(.5,1)[1],y0=b();s.tp=+e.target.value;s.y=clamp(s.y+(y0-b())/H,0,1);syncSl();render()});
 ['size','rot','lum','ty','tp'].forEach(id=>$('#'+id).addEventListener('change',commit));
 $('#nat').addEventListener('change',e=>{NAT=e.target.checked;render()});
@@ -795,11 +851,11 @@ const LINK=(()=>{const q=(new URLSearchParams(location.search).get('id'))||(loca
   return i<0?{miss:1}:{i,c:PROD[i].cols?Math.min(+m[2]||0,PROD[i].cols.length-1):0}}).filter(Boolean)})();
 const LINKED=LINK.filter(d=>!d.miss);
 // 처음 보이는 쿠션 (상품번호). 뒤에서부터 차례로 기대 놓아요
-const DEMO=LINKED.length?LINKED:['2679736','2669615','2670011'].map(b=>({i:PROD.findIndex(p=>bid(p)===b),c:0})).filter(d=>PROD[d.i]);
+const DEMO=LINKED.length?LINKED:['2679736','2670011','2669615'].map(b=>({i:PROD.findIndex(p=>bid(p)===b),c:0})).filter(d=>PROD[d.i]);
 if(LINK.length)tip(LINKED.length?(LINKED.length>1?'보내 준 쿠션 '+LINKED.length+'개를 올렸어요':label(PROD[LINKED[0].i],LINKED[0].c)+' 올렸어요')+' · 내 거실 사진으로 바꿔 보세요':'이 상품은 아직 대보기 준비 중이에요. 아래에서 다른 쿠션을 골라 보세요');
 function demo(){
  if(bg!==sample||items.length||!DEMO.length)return;let n=0;const out=[];
- DEMO.forEach((d,k)=>loadProd(d.i,d.c||0,key=>{const s=sofaOf(bg)||roomSofa(ROOMS[0]);out[k]={id:nid++,f:key,n:label(PROD[d.i],d.c||0),...onSofa(s,imgs[key],k)};
+ DEMO.forEach((d,k)=>loadProd(d.i,d.c||0,key=>{const s=sofaOf(bg)||roomSofa(ROOMS[0]);out[k]=onSofa(s,{id:nid++,f:key,n:label(PROD[d.i],d.c||0),sz:defSz(PROD[d.i])},k);
   if(++n===DEMO.length&&bg===sample&&!items.length){items=out;sel=null;hist=[JSON.stringify(items)];render();ui()}}));
 }
 // 예시 거실 여러 장 (힉스필드로 만든 사진). 첫 번째가 처음 보이는 거실이에요.
@@ -818,11 +874,11 @@ loadRoom(0,im=>{const was=bg===sample;sample=im;if(was){bg=im;layout();roomsUi()
 
 let outC=null;
 // 사진 속 상품 (같은 상품·같은 색상은 한 줄로, 개수 q)
-function placed(){const m=new Map();items.forEach(it=>{const p=prodOf(it);if(!p)return;const o=m.get(it.f);if(o){o.q++;return}
- const c=colOf(it);m.set(it.f,{...p,n:label(p,c),base:p.n,cn:p.cols?p.cols[c].name:'',c,thumb:p.cols?p.cols[c].image:p.img,q:1})});return [...m.values()]}
+function placed(){const m=new Map();(cmp?cmp.items:items).forEach(it=>{const p=prodOf(it);if(!p)return;const z=szOf(p)?it.sz:0,o=m.get(it.f);if(o){o.q++;if(z&&!o.szs.includes(z))o.szs.push(z);return}
+ const c=colOf(it);m.set(it.f,{...p,n:label(p,c),base:p.n,cn:p.cols?p.cols[c].name:'',c,thumb:p.cols?p.cols[c].image:p.img,q:1,szs:z?[z]:[]})});return [...m.values()]}
 function cart(root=$('#dlg')){const ps=placed();const Q=s=>root.querySelector(s);
  Q('.cart').innerHTML=ps.length?ps.map((p,i)=>'<li><i class="ci" style="background-image:url(&quot;'+esc(p.thumb)+'&quot;)"></i><span><span class="cn">'+esc(p.base)+'</span>'+
-  '<span class="cc">'+(p.cn?'색상 '+esc(p.cn)+' · ':'')+p.q+'개</span><span class="cp">'+(p.price!=null?'<b>'+won(p.price*p.q)+'</b>':'<span class="tbd">가격 확인 중</span>')+'</span></span><a class="pill" data-ci="'+i+'" target="_blank" rel="noopener">구매하기</a></li>').join('')
+  '<span class="cc">'+(p.cn?'색상 '+esc(p.cn)+' · ':'')+(p.szs.length?p.szs.join('·')+'cm · ':'')+p.q+'개</span><span class="cp">'+(p.price!=null?'<b>'+won(p.price*p.q)+'</b>':'<span class="tbd">가격 확인 중</span>')+'</span></span><a class="pill" data-ci="'+i+'" target="_blank" rel="noopener">구매하기</a></li>').join('')
   :'<li><span class="cc">사진에 쇼핑몰 쿠션이 없어요. 아래 목록에서 쿠션을 올려 보세요.</span></li>';
  Q('.cart').querySelectorAll('a').forEach(a=>buyLink(a,ps[a.dataset.ci]));
  const n=ps.reduce((s,p)=>s+p.q,0),known=ps.filter(p=>p.price!=null),sum=known.reduce((s,p)=>s+p.price*p.q,0);
@@ -893,10 +949,11 @@ $('#buyDlg').addEventListener('click',e=>{if(e.target.id==='buyDlg')$('#buyDlg')
 addEventListener('keydown',e=>{
  if(e.target.closest('input,dialog'))return;
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo();return}
+ if(cmp)return;
  const s=get(sel);if(!s)return;
  if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();del()}
  const m={ArrowLeft:[-.01,0],ArrowRight:[.01,0],ArrowUp:[0,-.01],ArrowDown:[0,.01]}[e.key];
- if(m){e.preventDefault();s.x+=m[0];s.y+=m[1];render();commit()}
+ if(m){e.preventDefault();s.x+=m[0];s.y+=m[1];autoLean(s);render();commit()}
 });
 
 const ro=new ResizeObserver(()=>layout());ro.observe(stage);
