@@ -1,0 +1,47 @@
+plugins { id 'com.android.application' }
+
+// 서명 열쇠는 저장소에 올리지 않는다 (keystore.properties, *.jks 는 .gitignore)
+def keyFile = rootProject.file('keystore.properties')
+def key = new Properties()
+if (keyFile.exists()) keyFile.withInputStream { key.load(it) }
+
+android {
+    namespace 'com.cushionstory.morning'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.cushionstory.morning'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+    signingConfigs {
+        release {
+            if (keyFile.exists()) {
+                storeFile rootProject.file(key.storeFile)
+                storePassword key.password
+                keyAlias key.alias
+                keyPassword key.password
+            }
+        }
+    }
+    buildTypes {
+        release { signingConfig keyFile.exists() ? signingConfigs.release : signingConfigs.debug }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    testOptions {
+        unitTests.includeAndroidResources = true
+        unitTests.all {
+            maxHeapSize = '2g'
+            systemProperties System.properties.findAll { it.key.toString().startsWith('robolectric.') }
+        }
+    }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.14.1'
+}

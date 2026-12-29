@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/sky" android:clipToOutline="true">
+<LinearLayout android:id="@+id/body" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+<LinearLayout android:id="@+id/top" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+<LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical">
+<TextView android:id="@+id/until" style="@style/W" android:text="2027년 5월 31일까지" android:textStyle="bold" android:textSize="17dp" />
+<TextView android:id="@+id/days" style="@style/W" android:text="D-DAY" android:textStyle="bold" android:textSize="70dp" android:fontFamily="sans-serif-black" />
+</LinearLayout>
+<ImageView android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:scaleType="fitEnd" android:adjustViewBounds="false" android:src="@drawable/cushions" android:importantForAccessibility="no" />
+</LinearLayout>
+<TextView android:id="@+id/nag" style="@style/W" android:text="재단에서 벗어나셔야죠, 대표님" android:maxLines="2" android:textStyle="bold" android:textSize="22dp" />
+<LinearLayout android:id="@+id/todos" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/panel">
+<LinearLayout android:id="@+id/todo_head" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"><TextView android:id="@+id/todo_title" style="@style/W" android:layout_width="0dp" android:layout_weight="1" android:text="오늘 할 일" android:textStyle="bold" android:textColor="@color/ink_soft" android:textSize="16dp" /><TextView android:id="@+id/todo_edit" style="@style/W" android:layout_width="wrap_content" android:text="고치기" android:textStyle="bold" android:textColor="#23568F" android:textSize="16dp" /></LinearLayout>
+<LinearLayout android:id="@+id/todo0" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical"><ImageView android:id="@+id/check0" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/check_off" /><TextView android:id="@+id/todo_text0" style="@style/W" android:textSize="21dp" /></LinearLayout>
+<LinearLayout android:id="@+id/todo1" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical"><ImageView android:id="@+id/check1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/check_off" /><TextView android:id="@+id/todo_text1" style="@style/W" android:textSize="21dp" /></LinearLayout>
+<LinearLayout android:id="@+id/todo2" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical"><ImageView android:id="@+id/check2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/check_off" /><TextView android:id="@+id/todo_text2" style="@style/W" android:textSize="21dp" /></LinearLayout>
+</LinearLayout>
+<LinearLayout android:id="@+id/cal" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+<TextView android:id="@+id/cal_title" style="@style/W" android:text="오늘 일정" android:textStyle="bold" android:textColor="@color/ink_soft" android:textSize="16dp" />
+<TextView android:id="@+id/event0" style="@style/W" android:textSize="20dp" android:visibility="gone" />
+<TextView android:id="@+id/event1" style="@style/W" android:textSize="20dp" android:visibility="gone" />
+<TextView android:id="@+id/event2" style="@style/W" android:textSize="20dp" android:visibility="gone" />
+<TextView android:id="@+id/event3" style="@style/W" android:textSize="20dp" android:visibility="gone" />
+<TextView android:id="@+id/event4" style="@style/W" android:textSize="20dp" android:visibility="gone" />
+<TextView android:id="@+id/event5" style="@style/W" android:textSize="20dp" android:visibility="gone" />
+<TextView android:id="@+id/event6" style="@style/W" android:textSize="20dp" android:visibility="gone" />
+<TextView android:id="@+id/event7" style="@style/W" android:textSize="20dp" android:visibility="gone" />
+</LinearLayout>
+</LinearLayout>
+</FrameLayout>
