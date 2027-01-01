@@ -3257,7 +3257,8 @@ window.PRODUCTS = [
         "name": "블랙",
         "image": "images/colors/cs-2664268-c03.webp"
       }
-    ]
+    ],
+    "hidden": true
   },
   {
     "name": "오코텍스 옐로우 플라워 커버",
@@ -4326,5 +4327,12 @@ window.PRODUCTS = [
     "image": "images/cs-4351.webp",
     "price": 19900,
     "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=4351"
+  },
+  {
+    "name": "털빠짐없는 구름 극세사 헤드 쿠션 100x50",
+    "tags": "헤드쿠션 등쿠션 롱쿠션 극세사 털 퍼 화이트 아이보리 흰색 침대 100x50 110x60",
+    "image": "images/cs-2685538.webp",
+    "price": 31900,
+    "link": "https://www.cushionstory.com/shop/shopdetail.html?branduid=2685538"
   }
 ];
